@@ -126,9 +126,13 @@ object MinecraftRuntimePreparer {
                 preloadCppRuntime(gameManager, trace)
                 val libraryPath = gameManager.resolveLibraryPath("minecraftpe")
                     ?: throw RuntimeException("libminecraftpe.so not found in the Minecraft library cache")
+                val telemetryPath = gameManager.getBundledTelemetryPath()
+                if (telemetryPath != null) {
+                    loadLibrary(gameManager, "maesdk", 39, true, listener, trace)
+                }
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
                 try {
-                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath, gameManager.getBundledTelemetryPath())
+                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath, telemetryPath)
                     trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
                 } catch (error: UnsatisfiedLinkError) {
                     trace.error("Minecraft dependency graph load failed", error.message ?: "unknown error")
@@ -333,6 +337,8 @@ object MinecraftRuntimePreparer {
     ) {
         listener.onProgress(46, "Loading native libraries")
         trace.mark("Minecraft library loading started")
+        val selfConsistentSdk = gameManager.isSelfConsistentSdkStackEnabled()
+        trace.mark("Self-consistent SDK stack", if (selfConsistentSdk) "enabled" else "disabled")
 
         // Keep the log hook out of the whole native-loading window (game
         // libs + inbuilt + user mods); reinstalled after mods are loaded.
@@ -351,10 +357,10 @@ object MinecraftRuntimePreparer {
         }
 
         if (initializeBundledSdk) {
-            loadLibrary(gameManager, "PlayFabMultiplayer", 53, true, listener, trace)
             if (hasTelemetryLibrary) {
-                loadLibrary(gameManager, "maesdk", 54, true, listener, trace)
+                loadLibrary(gameManager, "maesdk", 53, true, listener, trace)
             }
+            loadLibrary(gameManager, "PlayFabMultiplayer", 54, true, listener, trace)
         }
 
         if (usesNativeLibraryBundle(version)) {
@@ -376,9 +382,9 @@ object MinecraftRuntimePreparer {
                 excludeLibs.add("PlayFabMultiplayer")
                 excludeReasons["PlayFabMultiplayer"] = "JNI initialized before Minecraft"
             }
-            if (initializeBundledSdk || !hasTelemetryLibrary) {
+            if (initializeBundledSdk || !gameManager.hasLoadableMaesdkLibrary()) {
                 excludeLibs.add("maesdk")
-                excludeReasons["maesdk"] = if (hasTelemetryLibrary) {
+                excludeReasons["maesdk"] = if (initializeBundledSdk) {
                     "JNI initialized before Minecraft"
                 } else {
                     "not used by this Minecraft version"
