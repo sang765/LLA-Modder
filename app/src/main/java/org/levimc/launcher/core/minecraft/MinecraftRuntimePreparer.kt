@@ -126,9 +126,13 @@ object MinecraftRuntimePreparer {
                 preloadCppRuntime(gameManager, trace)
                 val libraryPath = gameManager.resolveLibraryPath("minecraftpe")
                     ?: throw RuntimeException("libminecraftpe.so not found in the Minecraft library cache")
+                val telemetryPath = gameManager.getBundledTelemetryPath()
+                if (telemetryPath != null) {
+                    loadLibrary(gameManager, "maesdk", 39, true, listener, trace)
+                }
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
                 try {
-                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath, gameManager.getBundledTelemetryPath())
+                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath, telemetryPath)
                     trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
                 } catch (error: UnsatisfiedLinkError) {
                     trace.error("Minecraft dependency graph load failed", error.message ?: "unknown error")
