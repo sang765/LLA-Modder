@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.10",
-  "summary": "32-bit launcher processes now detect and route arm64 LeviLamina mods safely: arm64-only mods are handed to a 64-bit bridge host when reachable or skipped with a clear message instead of failing on an opaque dlopen error.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.11",
+  "summary": "Minecraft 1.26.40+ launches no longer fail or crash while loading native libraries: arm64 launches now load maesdk and PlayFab before libminecraftpe.so, the native dependency-graph loader preloads maesdk so PlayFab cannot hit unresolved symbols, and installed 32-bit profiles run on the game's own relinked SDK stack.",
   "sections": [
     {
-      "title": "arm64 mod bridge on 32-bit launches",
+      "title": "maesdk loads before Minecraft on arm64",
       "items": [
         {
-          "text": "Every enabled native mod is classified from its ELF header before loading. arm32 (armeabi-v7a) mods keep the unchanged in-process path, while arm64-only mods on a 32-bit process are routed to a reachable 64-bit bridge host over a local socket, or skipped with an actionable message that points to the arm64-v8a build. The arm64 libarmbridge.so is bundled as an APK asset so the armeabi-v7a and universal APKs carry it, and docs/arm32-arm64-bridge.md documents the wire protocol. Note that a pure armeabi-v7a CPU cannot execute arm64 code: the bridge helps on 64-bit-capable devices, and installing the arm64-v8a build remains the simplest way to play arm64 LeviLamina mods.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/166"
+          "text": "The bundle loader now places libmaesdk.so and libPlayFabMultiplayer.so ahead of libminecraftpe.so, and the per-library fallback loads maesdk before PlayFab. Fixes the \"library libmaesdk.so not found\" launch failure on Minecraft 1.26.40+ arm64 installs (issue #167).",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
         }
       ]
     },
     {
-      "title": "MallocRedirect on 32-bit Minecraft 1.26.70+",
+      "title": "No more SIGSEGV inside PlayFab on 1.26.70+ arm64",
       "items": [
         {
-          "text": "libMallocRedirect.so is extracted for Minecraft 1.26.70.00+ on 32-bit profiles and is now actually loaded before libminecraftpe.so again, after a version-gate split left the legacy loader path without it.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/164"
+          "text": "The launcher preloads the bundled telemetry maesdk right before starting the native dependency-graph loader, so PlayFab's ELF constructors resolve their maesdk symbols instead of dying with SIGSEGV. Versions without a bundled telemetry library (1.27+) keep the previous behavior (issue #169).",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
         }
       ]
     },
     {
-      "title": "Clearer notice for an empty mod catalog",
+      "title": "Installed 32-bit profiles run on the game's own SDK stack",
       "items": [
         {
-          "text": "When the LeviMC package catalog loads successfully but has no client builds for the current platform (for example android-arm), the browse screen shows a platform-specific notice instead of a generic \"no resources match\" message.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/164"
+          "text": "Installed arm32 launches now relink and load the game's own SDK libraries (lcpp_g, maesdk_g, pfab_g) by path before libminecraftpe.so, matching isolated imports, and the extraction cache keeps those libraries instead of deleting them on every launch. The relink also preserves file mtimes so the extraction cache stays valid (issue #168).",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
         }
       ]
     }
