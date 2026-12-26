@@ -770,7 +770,16 @@ class GamePackageManager private constructor(
             dropUnusedPatchDeps(listener)
         }
         val allLibs = if (android.os.Process.is64Bit()) {
-            requiredLibs + systemLoadedLibs
+            buildList {
+                for (lib in requiredLibs) {
+                    if (lib == "libminecraftpe.so") {
+                        add(MAE_SDK)
+                        add("libPlayFabMultiplayer.so")
+                    }
+                    add(lib)
+                }
+                addAll(systemLoadedLibs.filterNot { it == MAE_SDK || it == "libPlayFabMultiplayer.so" })
+            }.toTypedArray()
         } else if (prepareSelfConsistentSdkStack()) {
             buildList {
                 addAll(requiredLibs.filterNot { it == "libminecraftpe.so" })

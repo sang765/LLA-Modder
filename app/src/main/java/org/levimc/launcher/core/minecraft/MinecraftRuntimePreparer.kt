@@ -351,10 +351,10 @@ object MinecraftRuntimePreparer {
         }
 
         if (initializeBundledSdk) {
-            loadLibrary(gameManager, "PlayFabMultiplayer", 53, true, listener, trace)
             if (hasTelemetryLibrary) {
-                loadLibrary(gameManager, "maesdk", 54, true, listener, trace)
+                loadLibrary(gameManager, "maesdk", 53, true, listener, trace)
             }
+            loadLibrary(gameManager, "PlayFabMultiplayer", 54, true, listener, trace)
         }
 
         if (usesNativeLibraryBundle(version)) {
