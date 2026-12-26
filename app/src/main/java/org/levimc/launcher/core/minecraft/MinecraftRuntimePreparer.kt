@@ -337,6 +337,8 @@ object MinecraftRuntimePreparer {
     ) {
         listener.onProgress(46, "Loading native libraries")
         trace.mark("Minecraft library loading started")
+        val selfConsistentSdk = gameManager.isSelfConsistentSdkStackEnabled()
+        trace.mark("Self-consistent SDK stack", if (selfConsistentSdk) "enabled" else "disabled")
 
         // Keep the log hook out of the whole native-loading window (game
         // libs + inbuilt + user mods); reinstalled after mods are loaded.
@@ -380,9 +382,9 @@ object MinecraftRuntimePreparer {
                 excludeLibs.add("PlayFabMultiplayer")
                 excludeReasons["PlayFabMultiplayer"] = "JNI initialized before Minecraft"
             }
-            if (initializeBundledSdk || !hasTelemetryLibrary) {
+            if (initializeBundledSdk || !gameManager.hasLoadableMaesdkLibrary()) {
                 excludeLibs.add("maesdk")
-                excludeReasons["maesdk"] = if (hasTelemetryLibrary) {
+                excludeReasons["maesdk"] = if (initializeBundledSdk) {
                     "JNI initialized before Minecraft"
                 } else {
                     "not used by this Minecraft version"

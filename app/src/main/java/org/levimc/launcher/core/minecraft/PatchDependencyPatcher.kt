@@ -52,9 +52,11 @@ internal object PatchDependencyPatcher {
         if (!game.isFile || game.length() < 64) return "game lib missing"
         val wasWritable = game.canWrite()
         if (!wasWritable) game.setWritable(true, true)
+        val modifiedAt = game.lastModified()
         try {
             RandomAccessFile(game, "rw").use { raf -> return dropNeeded(raf, neededName) }
         } finally {
+            game.setLastModified(modifiedAt)
             if (!wasWritable) game.setReadOnly()
         }
     }
@@ -64,9 +66,11 @@ internal object PatchDependencyPatcher {
         if (!file.isFile || file.length() < 64) return false
         val wasWritable = file.canWrite()
         if (!wasWritable) file.setWritable(true, true)
+        val modifiedAt = file.lastModified()
         try {
             RandomAccessFile(file, "rw").use { raf -> return repair(raf, soname) }
         } finally {
+            file.setLastModified(modifiedAt)
             if (!wasWritable) file.setReadOnly()
         }
     }
@@ -97,12 +101,14 @@ internal object PatchDependencyPatcher {
         for ((file, slots) in plans) {
             val wasWritable = file.canWrite()
             if (!wasWritable) file.setWritable(true, true)
+            val modifiedAt = file.lastModified()
             val failure = try {
                 RandomAccessFile(file, "rw").use { raf -> applyRelink(raf, slots) }
                 null
             } catch (error: Throwable) {
                 error.message ?: error.javaClass.simpleName
             } finally {
+                file.setLastModified(modifiedAt)
                 if (!wasWritable) file.setReadOnly()
             }
             if (failure != null) return "${file.name}: $failure"

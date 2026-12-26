@@ -357,20 +357,7 @@ class GamePackageManager private constructor(
         if (!source.isDirectory) {
             return
         }
-        val shadows = if (version?.isInstalled == false) emptySet() else bundledSdkShadowSet()
-        val bypassed = if (android.os.Process.is64Bit() || version?.isInstalled == false) {
-            emptySet()
-        } else {
-            setOf("libPlayFabMultiplayer.so", "libmaesdk.so")
-        }
         for (lib in supportCacheLibs) {
-            if (lib in shadows || lib in bypassed) {
-                val stale = File(outputDir, lib)
-                if (stale.exists() && stale.delete()) {
-                    report("Removed cached $lib from the 32-bit launch set")
-                }
-                continue
-            }
             val dstFile = File(outputDir, lib)
             if (dstFile.exists() && dstFile.length() > 0) {
                 continue
@@ -424,7 +411,6 @@ class GamePackageManager private constructor(
     /** Client/patch APKs ship extra libs (mod menus etc.) outside the known set
      * and often strip DT_NEEDED, so sweep every entry. Cheap on cache hits. */
     private fun extractExtraLibs(apkPath: String, outputDir: File, abi: String) {
-        val shadows = if (version?.isInstalled == false) emptySet() else bundledSdkShadowSet()
         try {
             ZipFile(apkPath).use { zip ->
                 val abiPath = "lib/$abi"
@@ -433,11 +419,6 @@ class GamePackageManager private constructor(
                     if (!name.startsWith("$abiPath/") || !name.endsWith(".so")) continue
                     val lib = name.substringAfterLast('/')
                     if (lib in extractableLibs) continue
-                    if (lib in shadows) {
-                        val stale = File(outputDir, lib)
-                        if (stale.exists()) stale.delete()
-                        continue
-                    }
                     val output = File(outputDir, lib)
                     if (output.exists() && output.length() == entry.size) continue
                     zip.getInputStream(entry).use { input ->
@@ -650,8 +631,15 @@ class GamePackageManager private constructor(
             val source = "launcher bundled library"
             var bundledFailure: String? = null
             try {
-                if (fileName == MAE_SDK || (useBundledMediaDecoder && fileName == MEDIA_DECODER)) {
-                    System.load(if (fileName == MAE_SDK) requireNotNull(telemetryLibraryPath) else gxcoreLibraryPath(fileName))
+                if (fileName == MAE_SDK) {
+                    val bundledMaesdk = telemetryLibraryPath
+                    if (bundledMaesdk != null) {
+                        System.load(bundledMaesdk)
+                    } else {
+                        System.loadLibrary(normalizedName)
+                    }
+                } else if (useBundledMediaDecoder && fileName == MEDIA_DECODER) {
+                    System.load(gxcoreLibraryPath(fileName))
                 } else {
                     System.loadLibrary(normalizedName)
                 }
@@ -734,8 +722,20 @@ class GamePackageManager private constructor(
         return enabled
     }
 
+    fun isSelfConsistentSdkStackEnabled(): Boolean {
+        return prepareSelfConsistentSdkStack()
+    }
+
+    fun hasLoadableMaesdkLibrary(): Boolean {
+        if (android.os.Process.is64Bit()) return hasBundledTelemetryLibrary()
+        return prepareSelfConsistentSdkStack() && File(nativeLibDir, MAE_SDK).isFile
+    }
+
     private fun enableSelfConsistentSdkStack(): Boolean {
-        if (android.os.Process.is64Bit() || version?.isInstalled != false) return false
+        if (android.os.Process.is64Bit()) return false
+        if (version?.isInstalled != false && !requiresMallocRedirect() &&
+            !File(nativeLibDir, MAE_SDK).isFile
+        ) return false
         if (!File(nativeLibDir, "libc++_shared.so").isFile) return false
         val renames = selfConsistentSdkRenames.filterKeys { File(nativeLibDir, it).isFile }
         if (!renames.containsKey("libc++_shared.so")) return false
