@@ -8,6 +8,7 @@ set(ARMBRIDGE_SOURCES
 
 set(ARMBRIDGE_LIBS
     log
+    dl
 )
 
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
