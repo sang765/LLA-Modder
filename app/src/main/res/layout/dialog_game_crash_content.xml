@@ -38,7 +38,7 @@
         android:background="@drawable/bg_launch_button"
         android:minWidth="0dp"
         android:paddingHorizontal="16dp"
-        android:text="@string/minecraft_loading_copy_log"
+        android:text="@string/game_crash_copy_log"
         android:textAllCaps="false"
         android:textColor="@color/on_primary"
         android:textSize="13sp" />

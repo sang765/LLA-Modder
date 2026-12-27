@@ -21,6 +21,7 @@ import org.levimc.launcher.core.minecraft.MinecraftActivityState;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModCrashAttributor;
 import org.levimc.launcher.core.mods.ModManager;
+import org.levimc.launcher.util.LauncherStorage;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -74,11 +75,92 @@ public class GameCrashDialogs {
         }
         GameSessionTracker.clear(activity);
         String dumpPath = newestCrashDumpAfter(sessionStart);
-        if (dumpPath == null) {
+        if (dumpPath != null) {
+            showAsync(dumpPath);
+            return;
+        }
+        File[] artifacts = gameBreakpadArtifactsAfter(sessionStart);
+        if (artifacts == null) {
             CHECK_IN_FLIGHT.set(false);
             return;
         }
-        showAsync(dumpPath);
+        showGameBreakpadAsync(artifacts[0], artifacts[1]);
+    }
+
+    private File[] gameBreakpadArtifactsAfter(long sessionStart) {
+        File minecraftRoot = new File(LauncherStorage.getAppRoot(activity), LauncherStorage.MINECRAFT_DIR);
+        File[] profiles = minecraftRoot.listFiles();
+        if (profiles == null) return null;
+        File summary = null;
+        for (File profile : profiles) {
+            File found = newestFileAfter(new File(profile, "crash"), sessionStart, ".crashedsession");
+            if (found != null && (summary == null || found.lastModified() > summary.lastModified())) summary = found;
+        }
+        if (summary != null) {
+            return new File[]{summary, sessionDump(summary)};
+        }
+        File dump = null;
+        for (File profile : profiles) {
+            File found = newestFileAfter(new File(profile, "crash"), sessionStart, ".dmp");
+            if (found != null && (dump == null || found.lastModified() > dump.lastModified())) dump = found;
+        }
+        if (dump == null) return null;
+        return new File[]{null, dump};
+    }
+
+    private File newestFileAfter(File dir, long sessionStart, String suffix) {
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+        File newest = null;
+        for (File file : files) {
+            if (!file.isFile() || !file.getName().endsWith(suffix) || file.lastModified() < sessionStart) continue;
+            if (newest == null || file.lastModified() > newest.lastModified()) newest = file;
+        }
+        return newest;
+    }
+
+    private File sessionDump(File summary) {
+        String id = crashedSessionId(summary);
+        if (id == null) return null;
+        File dump = new File(summary.getParentFile(), id + ".dmp");
+        return dump.isFile() ? dump : null;
+    }
+
+    private String crashedSessionId(File summary) {
+        try {
+            String text = new String(Files.readAllBytes(summary.toPath()), StandardCharsets.UTF_8);
+            int index = text.indexOf("\"id\"");
+            if (index < 0) return null;
+            int colon = text.indexOf(':', index);
+            if (colon < 0) return null;
+            int valueStart = text.indexOf('"', colon + 1);
+            int valueEnd = text.indexOf('"', valueStart + 1);
+            if (valueStart < 0 || valueEnd < 0) return null;
+            return text.substring(valueStart + 1, valueEnd);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private void showGameBreakpadAsync(File summary, File dump) {
+        String summaryPath = summary != null ? summary.getAbsolutePath() : null;
+        String sharePath = dump != null ? dump.getAbsolutePath() : summaryPath;
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            final String logText = summaryPath != null ? readLogTail(summaryPath) : null;
+            executor.shutdown();
+            activity.runOnUiThread(() -> {
+                CHECK_IN_FLIGHT.set(false);
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                String text = logText;
+                if (dump != null) {
+                    String dumpLine = activity.getString(R.string.game_crash_minidump_line, dump.getAbsolutePath());
+                    if (text == null) text = activity.getString(R.string.game_crash_dump_only_line);
+                    text = text + "\n\n" + dumpLine;
+                }
+                showCrashDialog(text, sharePath);
+            });
+        });
     }
 
     private void showAsync(String logPath) {
