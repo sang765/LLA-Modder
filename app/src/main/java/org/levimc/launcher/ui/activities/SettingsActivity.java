@@ -65,6 +65,7 @@ import org.levimc.launcher.ui.packages.SettingsCard;
 import org.levimc.launcher.ui.widget.SegmentedControl;
 import org.levimc.launcher.ui.widget.SettingsNavigationView;
 import org.levimc.launcher.ui.widget.UiKit;
+import org.levimc.launcher.util.BrandMigrationChecker;
 import org.levimc.launcher.util.GithubReleaseUpdater;
 import org.levimc.launcher.util.LanguageManager;
 import org.levimc.launcher.util.LauncherBackgroundController;
@@ -1779,7 +1780,7 @@ public class SettingsActivity extends BaseActivity {
             updateButtonTapCount = 0;
             triggerEasterEgg();
         } else {
-            new GithubReleaseUpdater(this, "sang765", "LeviDroid-Modder", permissionResultLauncher).checkUpdate();
+            BrandMigrationChecker.checkManually(this);
         }
     }
 
