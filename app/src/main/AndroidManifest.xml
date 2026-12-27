@@ -202,14 +202,6 @@
             tools:ignore="DiscouragedApi" />
 
         <activity
-            android:name="org.levimc.launcher.ui.activities.BrandMigrationActivity"
-            android:exported="false"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|fontScale|locale"
-            android:theme="@style/Base.Theme.FullScreenDialog"
-            tools:ignore="DiscouragedApi" />
-
-        <activity
             android:name="org.levimc.launcher.ui.activities.InstanceSettingsActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"

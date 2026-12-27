@@ -109,6 +109,10 @@ public class MsftAccountStore {
         org.levimc.launcher.core.auth.storage.XalExporter.exportActiveAccountOrThrow(ctx);
     }
 
+    public static synchronized void replaceAll(Context ctx, List<MsftAccount> accounts) {
+        save(ctx, accounts == null ? new ArrayList<>() : accounts);
+    }
+
     public static synchronized MsftAccount addOrUpdate(Context ctx, String msUserId, String gamertag, String minecraftUsername, String xuid, String avatarUrl, String serializedAuthManager) {
         List<MsftAccount> list = list(ctx);
         MsftAccount target = null;

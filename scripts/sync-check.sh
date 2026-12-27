@@ -4,14 +4,14 @@
 # ~/.config/fish/functions/git.fish; a silent no-op outside this repo or off dev.
 set -uo pipefail
 
-REPO="sang765/LeviDroid-Modder"
+REPO="sang765/LLA-Modder"
 WORKFLOW="Sync upstream into dev"
 SYNC_BRANCH="sync/upstream-main"
 CONFLICT_TITLE="Upstream sync blocked"
 
 command -v gh >/dev/null 2>&1 || exit 0
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
-case "$(git remote get-url origin 2>/dev/null)" in *LeviDroid-Modder*) ;; *) exit 0 ;; esac
+case "$(git remote get-url origin 2>/dev/null)" in *LLA-Modder*|*LeviDroid-Modder*) ;; *) exit 0 ;; esac
 [ "$(git rev-parse --abbrev-ref HEAD)" = "dev" ] || exit 0
 
 SHA=$(git rev-parse HEAD)

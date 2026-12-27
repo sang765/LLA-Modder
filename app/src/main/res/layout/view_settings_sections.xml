@@ -172,6 +172,7 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -1135,6 +1136,26 @@
                             android:minHeight="28dp"
                             android:contentDescription="@string/discord"
                             app:icon="@drawable/ic_discord" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/settings_Card">
+
+                <LinearLayout
+                    android:id="@+id/settings_row_import_backup"
+                    style="@style/settings_Row">
+
+                    <LinearLayout
+                        style="@style/settings_RowText">
+
+                        <TextView
+                            style="@style/settings_RowTitle"
+                            android:text="@string/settings_import_backup_title" />
+                        <TextView
+                            style="@style/settings_RowDesc"
+                            android:text="@string/settings_import_backup_desc" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

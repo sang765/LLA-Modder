@@ -31,8 +31,6 @@ import java.util.Set;
 
 public final class LauncherBackupExporter {
     private static final Gson GSON = new Gson();
-    private static final String[] PATH_KEYS = {"bg_image_path", "bg_poster_path"};
-
     private LauncherBackupExporter() {
     }
 
@@ -65,14 +63,14 @@ public final class LauncherBackupExporter {
         JsonArray settings = new JsonArray();
         Map<String, String> writtenFiles = new HashMap<>();
         long[] totalFileBytes = {0L};
-        for (String store : allowedStores()) {
+        for (String store : LauncherBackupPolicy.allowedStores()) {
             SharedPreferences prefs = app.getSharedPreferences(store, Context.MODE_PRIVATE);
             Map<String, ?> values = prefs.getAll();
             List<String> keys = new ArrayList<>(values.keySet());
             keys.sort(String::compareTo);
             for (String key : keys) {
-                if (!allowedKey(store, key)) continue;
-                if (isFileKey(store, key)) {
+                if (!LauncherBackupPolicy.allowedKey(store, key)) continue;
+                if (LauncherBackupPolicy.isFileKey(store, key)) {
                     Object raw = values.get(key);
                     if (!(raw instanceof String)) continue;
                     String fileId = addFile(app, files, writtenFiles, totalFileBytes, (String) raw);
@@ -95,39 +93,6 @@ public final class LauncherBackupExporter {
         xbox.add("accounts", accounts);
         payload.add("xbox", xbox);
         return payload;
-    }
-
-    private static String[] allowedStores() {
-        return new String[]{"feature_settings", "theme_prefs", "personalization_prefs",
-                "ui_prefs", "settings", "mod_menu_wind_appearance"};
-    }
-
-    private static boolean allowedKey(String store, String key) {
-        if ("feature_settings".equals(store)) return "settings_json".equals(key);
-        if ("theme_prefs".equals(store)) return "theme_mode".equals(key)
-                || "schedule_start".equals(key) || "schedule_end".equals(key);
-        if ("settings".equals(store)) return "language".equals(key);
-        if ("mod_menu_wind_appearance".equals(store)) return true;
-        if ("ui_prefs".equals(store)) return key.startsWith("base_mode_")
-                || key.startsWith("base_color_") || key.startsWith("base_opacity_");
-        if ("personalization_prefs".equals(store)) {
-            if (isFileKey(store, key)) return true;
-            if (key.startsWith("bgopt_")) return true;
-            return switch (key) {
-                case "accent_color", "wallpaper_accent_color", "wallpaper_accent_enabled",
-                        "accent_color_light", "accent_color_dark", "bg_image_blur",
-                        "bg_image_brightness", "nav_bar_position", "tab_swipe_nav",
-                        "bg_animation", "bg_opacity", "seasonal_snowfall", "bg_media_type" -> true;
-                default -> false;
-            };
-        }
-        return false;
-    }
-
-    private static boolean isFileKey(String store, String key) {
-        if (!"personalization_prefs".equals(store)) return false;
-        for (String candidate : PATH_KEYS) if (candidate.equals(key)) return true;
-        return false;
     }
 
     private static String addFile(Context app, JsonArray files, Map<String, String> writtenFiles,

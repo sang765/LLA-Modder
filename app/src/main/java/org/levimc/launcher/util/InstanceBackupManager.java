@@ -85,7 +85,7 @@ public class InstanceBackupManager {
     /** The games/com.mojang of the internal storage, in an instance folder or the shared folder. */
     private static final String INTERNAL_GAME_DATA = LauncherStorage.INTERNAL_STORAGE_DIR + "/" + LauncherStorage.GAME_DATA_RELATIVE_PATH_UNIX;
     private static final String DOWNLOAD_RELATIVE_PATH =
-            Environment.DIRECTORY_DOWNLOADS + "/LeviLauncher Modder/Backups";
+            Environment.DIRECTORY_DOWNLOADS + "/LLAM/Backups";
     private static final Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().create();
 
     private final Context context;
@@ -479,7 +479,7 @@ public class InstanceBackupManager {
         Uri tree = getBackupDownloadsTree();
         if (tree == null) throw new IOException(context.getString(org.levimc.launcher.R.string.backup_select_downloads));
         Uri downloads = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
-        Uri launcherFolder = getOrCreateBackupDirectory(tree, downloads, "LeviLauncher Modder");
+        Uri launcherFolder = getOrCreateBackupDirectory(tree, downloads, "LLAM");
         Uri backupFolder = getOrCreateBackupDirectory(tree, launcherFolder, "Backups");
         target.uri = DocumentsContract.createDocument(context.getContentResolver(), backupFolder, "application/zip", fileName);
         if (target.uri == null) throw new IOException("Cannot create backup file");

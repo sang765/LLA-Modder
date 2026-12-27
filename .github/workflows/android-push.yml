@@ -51,7 +51,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
                   "android_client_info": {
-                    "package_name": "org.levimc.launcher"
+                    "package_name": "io.github.sang765.llam"
                   }
                 },
                 "oauth_client": [],
@@ -116,14 +116,14 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-debug-apk
+          name: LLAM-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Upload R8 mappings
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-r8-mappings-${{ github.sha }}
+          name: LLAM-r8-mappings-${{ github.sha }}
           path: |
             app/build/outputs/mapping/debug/
             app/build/outputs/mapping/beta/
@@ -133,11 +133,11 @@ jobs:
       - name: Upload Unsigned Release APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-release-unsigned-apk
+          name: LLAM-release-unsigned-apk
           path: app/build/outputs/apk/release/*-unsigned.apk
 
       - name: Upload Beta APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-beta-apk
+          name: LLAM-beta-apk
           path: app/build/outputs/apk/beta/*.apk

@@ -2,7 +2,7 @@
 """Regenerate app/src/main/jniLibs/arm64-v8a/libdiscord_partner_sdk.so as a
 no-op stub.
 
-LeviDroid-Modder ships upstream's libgxcore.so, whose Android build is linked
+LLA-Modder ships upstream's libgxcore.so, whose Android build is linked
 against the Discord Partner SDK (DT_NEEDED libdiscord_partner_sdk.so). The
 real SDK AAR is a private LeviMC artifact, and this fork implements Discord
 RPC in Java (core/discord/DiscordGateway.kt), so the native SDK surface is

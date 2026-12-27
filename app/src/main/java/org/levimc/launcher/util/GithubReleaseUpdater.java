@@ -51,6 +51,7 @@ public class GithubReleaseUpdater {
     private static final String TAG = "GithubReleaseUpdater";
     private static final String GITHUB_RELEASES_API = "https://api.github.com/repos/%s/%s/releases";
     private static final String APK_ASSET_KEYWORD = ".apk";
+    private static final String LLAM_ASSET_PREFIX = "LLAM-";
     /**
      * The GitHub proxies the release list and the APK are fetched through when GitHub cannot be reached, as the
      * desktop's update.go does: tried after GitHub, or before it when mirroring (mainland China).
@@ -169,7 +170,9 @@ public class GithubReleaseUpdater {
             if (r.get("assets") instanceof JsonArray) {
                 for (JsonElement a : r.getAsJsonArray("assets")) {
                     JsonObject asset = a.isJsonObject() ? a.getAsJsonObject() : null;
-                    if (asset != null && asset.has("name") && asset.get("name").getAsString().endsWith(APK_ASSET_KEYWORD)
+                    if (asset != null && asset.has("name")
+                            && asset.get("name").getAsString().startsWith(LLAM_ASSET_PREFIX)
+                            && asset.get("name").getAsString().endsWith(APK_ASSET_KEYWORD)
                             && asset.has("browser_download_url")) {
                         apk = asset.get("browser_download_url").getAsString();
                         apkSize = asset.has("size") && asset.get("size").isJsonPrimitive() ? asset.get("size").getAsLong() : -1L;
@@ -203,7 +206,7 @@ public class GithubReleaseUpdater {
                     JsonObject asset = assetElement.getAsJsonObject();
                     if (!asset.has("name") || !asset.has("browser_download_url")) continue;
                     String name = asset.get("name").getAsString();
-                    if (!name.startsWith("LLAM-") || !name.endsWith(APK_ASSET_KEYWORD)) continue;
+                    if (!name.startsWith(LLAM_ASSET_PREFIX) || !name.endsWith(APK_ASSET_KEYWORD)) continue;
                     int score = 1;
                     String[] abis = supportedAbis == null ? new String[0] : supportedAbis;
                     for (int i = 0; i < abis.length; i++) {

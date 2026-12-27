@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LeviLauncher</string>
+    <string name="app_name">LLAM</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">Starten</string>
     <string name="beta_badge">Beta</string>
@@ -19,7 +19,7 @@
     <string name="about_title">☕ Info</string>
     <string name="copyright">©2024–2026 LeviMC. Alle Rechte vorbehalten.</string>
     <string name="font_license">Diese App verwendet die Schrift Misans.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="about_footer_github">GitHub: https://github.com/sang765/LLA-Modder</string>
     <string name="quick_actions_title">Schnellaktionen</string>
     <string name="content_mgmt_section_title">Inhaltsverwaltung</string>
     <string name="misc_section_title">Sonstiges</string>
@@ -140,8 +140,8 @@
     <string name="theme_light">Hellmodus</string>
     <string name="theme_dark">Dunkelmodus</string>
     <string name="error_no_browser">Kein Browser verfügbar</string>
-    <string name="eula_title">LeviLauncher Lizenzvereinbarung</string>
-    <string name="eula_message"><b>Willkommen bei LeviLauncher</b>\n\nDurch die Nutzung dieser Software stimmst du Folgendem zu:\n\n• Dies ist ein <b>inoffizieller</b> Minecraft-Launcher\n• Du musst eine <b>lizenzierte</b> Kopie von Minecraft besitzen\n• Jede Form von Piraterie oder Cheating ist verboten\n• Mods/Ressourcenpakete verwendest du auf eigenes Risiko\n• Keine Verbindung zu Mojang/Microsoft\n\nDie weitere Nutzung gilt als Zustimmung</string>
+    <string name="eula_title">LLAM Lizenzvereinbarung</string>
+    <string name="eula_message"><b>Willkommen bei LLAM</b>\n\nDurch die Nutzung dieser Software stimmst du Folgendem zu:\n\n• Dies ist ein <b>inoffizieller</b> Minecraft-Launcher\n• Du musst eine <b>lizenzierte</b> Kopie von Minecraft besitzen\n• Jede Form von Piraterie oder Cheating ist verboten\n• Mods/Ressourcenpakete verwendest du auf eigenes Risiko\n• Keine Verbindung zu Mojang/Microsoft\n\nDie weitere Nutzung gilt als Zustimmung</string>
     <string name="eula_agree">Akzeptieren</string>
     <string name="eula_exit">Ablehnen</string>
     <string name="allow_unknown_sources">Bitte erlaube die Installation aus unbekannten Quellen, bevor du fortfährst</string>
@@ -198,7 +198,7 @@
     <string name="instance_delete_confirm_title">Instanz löschen</string>
     <string name="instance_delete_confirm_msg">Möchtest du diese Instanz wirklich löschen? Alle Daten einschließlich der Welten werden dauerhaft entfernt.</string>
     <string name="instance_backup_title">Instanz sichern</string>
-    <string name="instance_backup_desc">Erstelle eine vollständige Sicherung dieser Instanz in Download/LeviLauncher/Backups.</string>
+    <string name="instance_backup_desc">Erstelle eine vollständige Sicherung dieser Instanz in Download/LLAM/Backups.</string>
     <string name="instance_backup_button">Instanz sichern</string>
     <string name="instance_backup_confirm_message">Jetzt eine vollständige Sicherung dieser Instanz erstellen? Beende Minecraft zuvor, falls es läuft, damit sich Dateien während der Sicherung nicht ändern.</string>
     <string name="instance_backup_in_progress">Instanz wird gesichert…</string>
@@ -436,9 +436,9 @@
     <string name="ms_device_code_login_desc">Öffne eine private Browsersitzung, in der der Gerätecode bereits eingetragen ist.</string>
     <string name="ms_webview_login">Eingebettete Anmeldung öffnen</string>
     <string name="ms_webview_option_title">Eingebettete WebView</string>
-    <string name="ms_webview_login_desc">Melde dich an, ohne LeviLauncher zu verlassen. Nutze dies, wenn der Browser-Ablauf nicht verfügbar ist.</string>
+    <string name="ms_webview_login_desc">Melde dich an, ohne LLAM zu verlassen. Nutze dies, wenn der Browser-Ablauf nicht verfügbar ist.</string>
     <string name="ms_device_code_title">Mit Gerätecode anmelden</string>
-    <string name="ms_device_code_instructions">Öffne die Geräteanmeldeseite von Microsoft, gib diesen Code ein und bestätige dann den Zugriff. LeviLauncher schließt den Vorgang automatisch ab.</string>
+    <string name="ms_device_code_instructions">Öffne die Geräteanmeldeseite von Microsoft, gib diesen Code ein und bestätige dann den Zugriff. LLAM schließt den Vorgang automatisch ab.</string>
     <string name="ms_device_code_label">Microsoft-Gerätecode</string>
     <string name="ms_device_code_requesting">Sicherer Code wird angefordert…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -452,7 +452,7 @@
     <string name="ms_device_code_copied">Code kopiert</string>
     <string name="ms_device_code_open_browser">Microsoft-Anmeldung öffnen</string>
     <string name="ms_device_code_step_title">Schließe die Anmeldung in deinem Browser ab</string>
-    <string name="ms_device_code_browser_note">LeviLauncher öffnet deinen Standardbrowser in einer privaten Sitzung, trägt den Code automatisch ein und fordert eine neue Microsoft-Anmeldung an.</string>
+    <string name="ms_device_code_browser_note">LLAM öffnet deinen Standardbrowser in einer privaten Sitzung, trägt den Code automatisch ein und fordert eine neue Microsoft-Anmeldung an.</string>
     <string name="ms_choose_other_method">Andere Methode</string>
     <string name="ms_no_browser">Auf diesem Gerät ist kein Browser verfügbar.</string>
     <string name="ms_default_browser_no_private_mode">Dein Standardbrowser unterstützt keine private Anmeldung. Aktualisiere ihn oder nutze die WebView-Anmeldung.</string>
@@ -464,13 +464,13 @@
     <string name="ms_active_badge">Aktiv</string>
     <string name="ms_account_subtitle_format">Benutzer-ID: %1$s • Aktualisiert: %2$s</string>
     <string name="xbox_avatar">Xbox-Avatar</string>
-    <string name="launcher_managed_mc_login">Mit LeviLauncher bei Minecraft anmelden</string>
+    <string name="launcher_managed_mc_login">Mit LLAM bei Minecraft anmelden</string>
     <string name="dialog_title_login_required">Anmeldung erforderlich</string>
     <string name="dialog_message_login_required">Die Launcher-verwaltete Anmeldung ist aktiviert, aber es ist kein Konto angemeldet. Gehe zu Konten, um dich anzumelden.</string>
     <string name="go_to_accounts">Konten</string>
     <string name="disable_launcher_login_and_continue">Schließen</string>
     <string name="ms_feature_disabled_title">Funktion deaktiviert</string>
-    <string name="ms_feature_disabled_desc">Bitte aktiviere \'Mit LeviLauncher bei Minecraft anmelden\' in den Einstellungen, um Microsoft-Konten zu verwalten.</string>
+    <string name="ms_feature_disabled_desc">Bitte aktiviere \'Mit LLAM bei Minecraft anmelden\' in den Einstellungen, um Microsoft-Konten zu verwalten.</string>
     <string name="ms_activated">Aktiviert</string>
     <string name="label_current_account">Aktuelles Konto</string>
     <string name="label_other_accounts">Weitere Konten</string>
@@ -730,19 +730,19 @@
     <string name="tag_custom">Benutzerdefiniert</string>
     <string name="vanilla_prefix">Vanilla %s</string>
     <string name="about_page_title">Über</string>
-    <string name="about_subtitle">LeviLauncher — Ein moderner Minecraft-Bedrock-Launcher</string>
+    <string name="about_subtitle">LLAM — Ein moderner Minecraft-Bedrock-Launcher</string>
     <string name="about_authors_title">👥 Autoren &amp; Maintainer</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">Autor</string>
-    <string name="about_author_role">LeviLauncher Autoren</string>
+    <string name="about_author_role">LLAM Autoren</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">Quellcode &amp; Open Source</string>
-    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_repo">GitHub · LLAM</string>
     <string name="about_github_org">LiteLDev</string>
     <string name="about_license_note">Details zur Lizenz findest du in der Datei LICENSE im Repository.</string>
     <string name="about_contribute_title">Beitragen</string>
-    <string name="about_contribute_desc">Beiträge über Issues oder Pull Requests sind willkommen, um LeviLauncher zu verbessern.</string>
+    <string name="about_contribute_desc">Beiträge über Issues oder Pull Requests sind willkommen, um LLAM zu verbessern.</string>
     <string name="about_issues">Issue</string>
     <string name="about_star_fork">Star / Fork</string>
     <string name="theme_color_title">Designfarbe</string>
@@ -875,10 +875,10 @@
     <string name="mod_config_hotbar_slot_size">Größe von Schnellleistenslot %1$d (dp)</string>
     <string name="mod_config_hotbar_slot_opacity">Deckkraft von Schnellleistenslot %1$d</string>
     <string name="changelog_title">Neuigkeiten</string>
-    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_version">LLAM %1$s</string>
     <string name="changelog_continue">Fortsetzen</string>
     <string name="news_title">Launcher-News</string>
-    <string name="news_subtitle">Updates, Ankündigungen und wichtige Hinweise vom LeviLauncher-Team.</string>
+    <string name="news_subtitle">Updates, Ankündigungen und wichtige Hinweise vom LLAM-Team.</string>
     <string name="news_enable_notifications">Benachrichtigungen aktivieren</string>
     <string name="news_refresh">News aktualisieren</string>
     <string name="news_empty">Es wurden noch keine News veröffentlicht.</string>
@@ -888,7 +888,7 @@
     <string name="news_refresh_failed">Aktualisierung fehlgeschlagen. Gespeicherte News werden angezeigt.</string>
     <string name="news_unread_description">Launcher-News, %1$d ungelesen</string>
     <string name="news_notification_channel">Launcher-News</string>
-    <string name="news_notification_channel_description">Neue Ankündigungen und wichtige Hinweise zu LeviLauncher</string>
+    <string name="news_notification_channel_description">Neue Ankündigungen und wichtige Hinweise zu LLAM</string>
     <string name="mod_config_category_slots">Slots</string>
     <string name="mod_config_category_appearance">Darstellung</string>
     <string name="mod_config_category_behavior">Verhalten</string>
@@ -934,7 +934,7 @@
     <string name="bg_media_import_failed">Dieser Hintergrund konnte nicht geladen werden. Wähle ein unterstütztes Foto oder GIF.</string>
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Screenshot gespeichert</string>
-    <string name="backup_select_downloads">Wähle den Ordner „Downloads“, um Backups unter Downloads/LeviLauncher/Backups zu speichern.</string>
+    <string name="backup_select_downloads">Wähle den Ordner „Downloads“, um Backups unter Downloads/LLAM/Backups zu speichern.</string>
     <string name="beta_updates">Beta-Updates erhalten</string>
     <string name="beta_updates_desc">Aktivieren, um Vorabversionen von Updates zu erhalten</string>
     <plurals name="flat_layers_count">
@@ -951,7 +951,7 @@
     </plurals>
     <string-array name="launcher_tips">
         <item>In den Einstellungen kannst du Design, Farbe, Hintergrund und weitere Darstellungsoptionen an dein Setup anpassen.</item>
-        <item>LeviLauncher ist Open Source. Melde Launcher-Probleme oder schlage Verbesserungen über GitHub-Issues vor.</item>
+        <item>LLAM ist Open Source. Melde Launcher-Probleme oder schlage Verbesserungen über GitHub-Issues vor.</item>
         <item>Mit dem Versions-Dropdown wechselst du schnell die aktuelle Instanz.</item>
         <item>Lesen die Leute das hier eigentlich?</item>
         <item>Du kannst Mods per Drag-and-drop verschieben, um ihre Ladepriorität zu ändern.</item>

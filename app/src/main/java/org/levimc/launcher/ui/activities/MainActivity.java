@@ -61,7 +61,7 @@ import org.levimc.launcher.ui.widget.LauncherPopup;
 import org.levimc.launcher.util.ThemePalette;
 import org.levimc.launcher.ui.views.MainViewModelFactory;
 import org.levimc.launcher.util.ApkImportManager;
-import org.levimc.launcher.util.BrandMigrationChecker;
+import org.levimc.launcher.util.GithubReleaseUpdater;
 import org.levimc.launcher.util.LanguageManager;
 import org.levimc.launcher.util.InstanceShortcutManager;
 import org.levimc.launcher.util.InstanceIcons;
@@ -380,7 +380,7 @@ public class MainActivity extends BaseActivity {
         changelogDialog = ChangelogManager.showIfNeeded(this, () -> {
             changelogDialog = null;
             AbiWarningDialog.showIfNeeded(this);
-            BrandMigrationChecker.checkOnLaunch(this);
+            new GithubReleaseUpdater(this, "sang765", "LLA-Modder", permissionResultLauncher).checkUpdateOnLaunch();
             postEulaFlowRunning = false;
         });
     }

@@ -8,7 +8,7 @@
 
 <resources>
     <!-- Common -->
-    <string name="app_name" translatable="false">LeviLauncher Modder</string>
+    <string name="app_name" translatable="false">LLAM</string>
     <string name="minecraft" translatable="false">Minecraft</string>
     <string name="launch">Launch</string>
     <string name="beta_badge">Beta</string>
@@ -32,7 +32,7 @@
     <string name="about_title">☕ About</string>
     <string name="copyright">©2024–2026 LeviMC. All rights reserved.</string>
     <string name="font_license">This app uses the Misans font.</string>
-    <string name="about_footer_github" translatable="false">GitHub: https://github.com/sang765/LeviDroid-Modder</string>
+    <string name="about_footer_github" translatable="false">GitHub: https://github.com/sang765/LLA-Modder</string>
     <string name="quick_actions_title">Quick Actions</string>
     <string name="content_mgmt_section_title">Content Management</string>
     <string name="misc_section_title">Miscellaneous</string>
@@ -182,23 +182,26 @@
     <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="update_check_in_progress">An update check is already running</string>
     <string name="update_apk_verification_failed">The downloaded APK is not the expected app or has a different signature.</string>
-    <string name="brand_migration_title">Brand transition notice</string>
-    <string name="brand_migration_message">This will be the final version of LeviLauncher Modder. Starting with the next modder version, the launcher will be named LLAM. We recommend backing up the launcher before switching. You can choose to stay on this version, but LeviLauncher Modder will no longer receive any future updates.</string>
-    <string name="brand_migration_export">Export Backup</string>
-    <string name="brand_migration_skip">Skip</string>
-    <string name="brand_migration_download">Download LLAM</string>
-    <string name="brand_migration_no_release">No stable LLAM release is available yet.</string>
-    <string name="brand_migration_backup_scope">Backups include launcher settings and saved Xbox accounts. Game versions, worlds, and mods are not included.</string>
-    <string name="backup_export_password_title">Protect the backup</string>
-    <string name="backup_export_password_message">Choose a password of at least 8 characters. You will need it to import the backup into LLAM. The file contains Microsoft account credentials.</string>
-    <string name="backup_password">Password</string>
-    <string name="backup_password_confirm">Confirm password</string>
-    <string name="backup_password_too_short">Use at least 8 characters.</string>
-    <string name="backup_password_mismatch">The passwords do not match.</string>
-    <string name="backup_export_in_progress">Creating backup…</string>
-    <string name="backup_export_success_title">Backup saved</string>
-    <string name="backup_export_success_message">Keep this file safe. It contains your saved Xbox account credentials.</string>
-    <string name="backup_export_failed">Could not create backup: %1$s</string>
+    <string name="settings_import_backup_title">Import backup</string>
+    <string name="settings_import_backup_desc">Restore settings and saved Xbox accounts from a LeviLauncher Modder backup.</string>
+    <string name="import_backup_password_title">Enter backup password</string>
+    <string name="import_backup_password_message">Enter the password used when this backup was exported.</string>
+    <string name="import_backup_password_missing">Enter the password.</string>
+    <string name="import_backup_reading">Reading backup…</string>
+    <string name="import_backup_applying">Importing backup…</string>
+    <string name="import_backup_preview_title">Import this backup?</string>
+    <string name="import_backup_preview_message">Backup created %2$s from %1$s.\n\n%3$d settings and %4$d Xbox accounts will be restored. This replaces current launcher settings and saved Xbox accounts. Game versions, worlds, and mods are not changed.</string>
+    <string name="import_backup_confirm">Import</string>
+    <string name="import_backup_success_title">Backup imported</string>
+    <string name="import_backup_success_message">Restart LLAM to use the restored settings.</string>
+    <string name="import_backup_restart_now">Restart now</string>
+    <string name="import_backup_later">Later</string>
+    <string name="import_backup_failed">Could not import backup: %1$s</string>
+    <string name="backup_error_wrong_password">Wrong password or damaged backup.</string>
+    <string name="backup_error_unsupported">This backup version is not supported.</string>
+    <string name="backup_error_too_large">The backup is too large.</string>
+    <string name="backup_error_invalid">The backup is invalid or incomplete.</string>
+    <string name="backup_error_io">The backup file could not be read.</string>
     <string name="update_install_title">Installing Update</string>
     <string name="update_install_subtitle">Hang tight while we set up the new version</string>
     <string name="update_install_installing">Installing the update…</string>
@@ -230,8 +233,8 @@
 
     <string name="error_no_browser">No browser available</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher Modder License Agreement</string>
-    <string name="eula_message"><b>Welcome to LeviLauncher Modder</b>\n\nBy using this software you agree to:\n\n• This is an <b>unofficial</b> Minecraft launcher\n• You must own a <b>licensed</b> copy of Minecraft\n• Any form of piracy or cheating is prohibited\n• Mods/resource packs are used at your own risk\n• Not affiliated with Mojang/Microsoft\n\nContinued use constitutes agreement</string>
+    <string name="eula_title">LLAM License Agreement</string>
+    <string name="eula_message"><b>Welcome to LLAM</b>\n\nBy using this software you agree to:\n\n• This is an <b>unofficial</b> Minecraft launcher\n• You must own a <b>licensed</b> copy of Minecraft\n• Any form of piracy or cheating is prohibited\n• Mods/resource packs are used at your own risk\n• Not affiliated with Mojang/Microsoft\n\nContinued use constitutes agreement</string>
     <string name="eula_agree">Accept</string>
     <string name="eula_exit">Decline</string>
 
@@ -299,7 +302,7 @@
     <string name="instance_clear_cache_confirm_msg">Clear the game cache for this instance? Worlds, settings, and installed content are not affected. Exit Minecraft first if it is running.</string>
     <string name="toast_instance_cache_cleared">Instance cache cleared</string>
     <string name="instance_backup_title">Backup Instance</string>
-    <string name="instance_backup_desc">Create a full backup of this instance in Download/LeviLauncher Modder/Backups.</string>
+    <string name="instance_backup_desc">Create a full backup of this instance in Download/LLAM/Backups.</string>
     <string name="instance_backup_button">Backup Instance</string>
     <string name="instance_backup_confirm_message">Create a full backup of this instance now? Exit Minecraft first if it is running to avoid changing files during backup.</string>
     <string name="instance_backup_in_progress">Backing up instance…</string>
@@ -741,7 +744,7 @@
     <string name="back">Back</string>
 
     <!-- Splash -->
-    <string name="splash_logo_desc">Leaf logo</string>
+    <string name="splash_logo_desc">LLAM logo</string>
     <string name="minecraft_loading_title">Starting Minecraft</string>
     <string name="minecraft_loading_subtitle">Preparing game files and enabled mods</string>
     <string name="minecraft_loading_status_preparing">Preparing game</string>
@@ -783,9 +786,9 @@
     <string name="ms_device_code_login_desc">Open a private browser session with the device code already filled in.</string>
     <string name="ms_webview_login">Open embedded sign-in</string>
     <string name="ms_webview_option_title">Embedded WebView</string>
-    <string name="ms_webview_login_desc">Sign in without leaving LeviLauncher Modder. Use this when the browser flow is unavailable.</string>
+    <string name="ms_webview_login_desc">Sign in without leaving LLAM. Use this when the browser flow is unavailable.</string>
     <string name="ms_device_code_title">Sign in with Device Code</string>
-    <string name="ms_device_code_instructions">Open Microsoft’s device sign-in page, enter this code, then approve access. LeviLauncher Modder will finish automatically.</string>
+    <string name="ms_device_code_instructions">Open Microsoft’s device sign-in page, enter this code, then approve access. LLAM will finish automatically.</string>
     <string name="ms_device_code_label">Microsoft device code</string>
     <string name="ms_device_code_requesting">Requesting a secure code…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -799,7 +802,7 @@
     <string name="ms_device_code_copied">Code copied</string>
     <string name="ms_device_code_open_browser">Open Microsoft sign-in</string>
     <string name="ms_device_code_step_title">Complete sign-in in your browser</string>
-    <string name="ms_device_code_browser_note">LeviLauncher Modder opens your default browser in a private session, fills the code automatically, and requests a fresh Microsoft sign-in.</string>
+    <string name="ms_device_code_browser_note">LLAM opens your default browser in a private session, fills the code automatically, and requests a fresh Microsoft sign-in.</string>
     <string name="ms_choose_other_method">Other method</string>
     <string name="ms_no_browser">No browser is available on this device.</string>
     <string name="ms_default_browser_no_private_mode">Your default browser does not support private sign-in. Update it or use WebView login.</string>
@@ -812,7 +815,7 @@
     <string name="ms_active_badge">Active</string>
     <string name="ms_account_subtitle_format">User ID: %1$s • Updated: %2$s</string>
     <string name="xbox_avatar">Xbox avatar</string>
-    <string name="launcher_managed_mc_login">Sign in to Minecraft with LeviLauncher Modder</string>
+    <string name="launcher_managed_mc_login">Sign in to Minecraft with LLAM</string>
     <string name="storage_root">Storage location</string>
     <string name="storage_root_dialog_message">Android/media is scanned by the system media scanner, which can slow the game down. Android/data and internal storage are not scanned. Data stored in internal storage is deleted when the app is uninstalled.</string>
     <string name="storage_root_mode_media">Media folder (default)</string>
@@ -834,7 +837,7 @@
     <string name="disable_launcher_login_and_continue">Close</string>
 
     <string name="ms_feature_disabled_title">Feature Disabled</string>
-    <string name="ms_feature_disabled_desc">Please enable \'Sign in to Minecraft with LeviLauncher Modder\' in Settings to manage Microsoft accounts.</string>
+    <string name="ms_feature_disabled_desc">Please enable \'Sign in to Minecraft with LLAM\' in Settings to manage Microsoft accounts.</string>
     <string name="ms_activated">Activated</string>
     <string name="ms_test_account">Check</string>
     <string name="ms_test_account_running">Checking account session…</string>
@@ -1145,11 +1148,11 @@
     <string name="vanilla_prefix">Vanilla %s</string>
 
     <string name="about_page_title">About</string>
-    <string name="about_subtitle">LeviLauncher Modder — A Modern Minecraft Bedrock Launcher</string>
+    <string name="about_subtitle">LLAM — A Modern Minecraft Bedrock Launcher</string>
     <string name="about_authors_title">👥 Authors &amp; Maintainers</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">Author</string>
-    <string name="about_author_role">LeviLauncher Modder Authors</string>
+    <string name="about_author_role">LLAM Authors</string>
     <string name="about_modder_name">sang765</string>
     <string name="about_modder_badge">Modder</string>
     <string name="about_modder_role">Modder Version by sang765</string>
@@ -1159,17 +1162,17 @@
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">Source Code &amp; Open Source</string>
-    <string name="about_github_repo">GitHub · LeviLauncher Modder</string>
+    <string name="about_github_repo">GitHub · LLAM</string>
     <string name="about_github_org">sang765</string>
     <string name="about_license_note">See LICENSE in the repository for license details.</string>
     <string name="about_contribute_title">Contribute</string>
-    <string name="about_contribute_desc">Contributions via Issues or Pull Requests are welcome to improve LeviLauncher Modder.</string>
+    <string name="about_contribute_desc">Contributions via Issues or Pull Requests are welcome to improve LLAM.</string>
     <string name="about_issues">Issue</string>
     <string name="about_star_fork">Star / Fork</string>
 
     <string-array name="launcher_tips">
         <item>Settings lets you adjust theme, color, background, and other appearance options to match your setup.</item>
-        <item>LeviLauncher Modder is open source. Use GitHub issues to report launcher problems or suggest improvements.</item>
+        <item>LLAM is open source. Use GitHub issues to report launcher problems or suggest improvements.</item>
         <item>Use the version dropdown to switch the current instance quickly.</item>
         <item>Do people actually read these?</item>
         <item>You can drag mods to reorder their load priority.</item>
@@ -1358,7 +1361,7 @@
     <string name="changelog_translating">Translating…</string>
     <string name="changelog_show_original">Show original</string>
     <string name="changelog_translate_failed">Translation failed</string>
-    <string name="changelog_version">LeviLauncher Modder %1$s</string>
+    <string name="changelog_version">LLAM %1$s</string>
     <string name="changelog_continue">Continue</string>
     <string name="changelog_close">Close</string>
     <string name="abi_warning_title">Warning!</string>
@@ -1366,7 +1369,7 @@
     <string name="abi_warning_download">Download arm64-v8a build</string>
     <string name="abi_warning_stay">I\'m not scared</string>
     <string name="news_title">Launcher news</string>
-    <string name="news_subtitle">Updates, announcements, and important notices from the LeviLauncher Modder team.</string>
+    <string name="news_subtitle">Updates, announcements, and important notices from the LLAM team.</string>
     <string name="news_enable_notifications">Enable notifications</string>
     <string name="news_refresh">Refresh news</string>
     <string name="news_empty">No news has been published yet.</string>
@@ -1376,7 +1379,7 @@
     <string name="news_refresh_failed">Could not refresh. Showing saved news.</string>
     <string name="news_unread_description">Launcher news, %1$d unread</string>
     <string name="news_notification_channel">Launcher news</string>
-    <string name="news_notification_channel_description">New LeviLauncher Modder announcements and important notices</string>
+    <string name="news_notification_channel_description">New LLAM announcements and important notices</string>
     <string name="mod_config_category_slots">Slots</string>
     <string name="mod_config_category_appearance">Appearance</string>
     <string name="mod_config_category_behavior">Behavior</string>
@@ -1457,7 +1460,7 @@
     <string name="anim_rain_lightning">Lightning</string>
     <string name="anim_rain_rate">Lightning chance</string>
     <string name="screenshot_saved">Screenshot saved</string>
-    <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher Modder/Backups.</string>
+    <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LLAM/Backups.</string>
     <string name="game_crash_title">Oh no!</string>
     <string name="game_crash_message">You were kicked out of the game, but the launcher captured logs while it was starting. Copy them below and report them to the developer so this can be fixed soon.</string>
     <string name="game_crash_copy_log">Copy launch log</string>
@@ -1478,7 +1481,7 @@
     <string name="mod_impact_disabled_toast">Flagged mods disabled</string>
     <string name="tag_patch">Minecraft Patch</string>
     <string name="patch_warning_title">Warning before playing</string>
-    <string name="patch_warning_message">Minecraft Patch builds usually come with fixes and patches already applied, so running mods on top of them can be less stable than on a normal Minecraft build — or even crash the game. Think twice before combining Minecraft Patch with your LeviLauncher mods.</string>
+    <string name="patch_warning_message">Minecraft Patch builds usually come with fixes and patches already applied, so running mods on top of them can be less stable than on a normal Minecraft build — or even crash the game. Think twice before combining Minecraft Patch with your LLAM mods.</string>
     <string name="patch_warning_dont_show">Do not show this warning again</string>
     <string name="patch_warning_ack">Got it</string>
     <string name="nav_bar_position_title">Navigation bar position</string>

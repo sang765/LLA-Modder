@@ -15,9 +15,17 @@ cannot update the old package in place and cannot read its private data.
    non-prerelease LLAM release with a `LLAM-*.apk` asset. Old-brand releases
    moved by the repository rename do not trigger it.
 
+The first LLAM APK must be signed with the same release certificate as the
+final old-brand app. The old app verifies both the expected package
+(`io.github.sang765.llam`) and the signer before installing a downloaded APK.
+
 Installing LLAM does not uninstall or modify LeviLauncher Modder. Users should
 keep the old app until they have imported the backup into LLAM and verified
 their launcher and Xbox account state.
+
+The import entry is **Settings → About → Import backup** in LLAM. It asks for
+the export password, previews the backup, and replaces the allowlisted
+launcher settings and saved Xbox accounts after confirmation.
 
 ## Backup scope
 
