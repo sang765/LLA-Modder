@@ -1444,6 +1444,7 @@
     <string name="game_crash_message">You were kicked out of the game, but the launcher captured logs while it was starting. Copy them below and report them to the developer so this can be fixed soon.</string>
     <string name="game_crash_copy_log">Copy launch log</string>
     <string name="game_crash_minidump_line">Native minidump: %1$s</string>
+    <string name="game_crash_dump_only_line">The game captured a native minidump for this crash. Use share or open below to send it with your report.</string>
     <string name="game_crash_log_unavailable">The crash log could not be read.</string>
     <string name="game_crash_close">Close</string>
     <string name="game_crash_open_log">Open crash log</string>

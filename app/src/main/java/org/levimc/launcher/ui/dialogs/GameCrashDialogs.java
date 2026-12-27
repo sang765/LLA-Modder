@@ -155,7 +155,8 @@ public class GameCrashDialogs {
                 String text = logText;
                 if (dump != null) {
                     String dumpLine = activity.getString(R.string.game_crash_minidump_line, dump.getAbsolutePath());
-                    text = text != null ? text + "\n\n" + dumpLine : dumpLine;
+                    if (text == null) text = activity.getString(R.string.game_crash_dump_only_line);
+                    text = text + "\n\n" + dumpLine;
                 }
                 showCrashDialog(text, sharePath);
             });

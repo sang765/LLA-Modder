@@ -1193,6 +1193,7 @@
     <string name="game_crash_message">Bạn vừa bị đá ra khỏi game rồi, nhưng may mà launcher vẫn kịp ghi lại nhật ký lúc khởi động game. Copy phần dưới rồi báo cáo cho developer để được fix sớm nhất nha.</string>
     <string name="game_crash_copy_log">Copy logcat khởi động</string>
     <string name="game_crash_minidump_line">Minidump native: %1$s</string>
+    <string name="game_crash_dump_only_line">Game đã ghi lại một minidump native cho lần crash này, dùng nút chia sẻ hoặc mở ở dưới để gửi kèm báo cáo nha.</string>
     <string name="game_crash_log_unavailable">Không đọc được nhật ký crash.</string>
     <string name="game_crash_close">Đóng</string>
     <string name="game_crash_open_log">Mở crash log</string>
