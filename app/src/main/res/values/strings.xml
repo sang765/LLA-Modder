@@ -1440,8 +1440,10 @@
     <string name="anim_rain_rate">Lightning chance</string>
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher Modder/Backups.</string>
-    <string name="game_crash_title">Uh oh!</string>
-    <string name="game_crash_message">It looks like your game just crashed. Take a look at what happened below.</string>
+    <string name="game_crash_title">Oh no!</string>
+    <string name="game_crash_message">You were kicked out of the game, but the launcher captured logs while it was starting. Copy them below and report them to the developer so this can be fixed soon.</string>
+    <string name="game_crash_copy_log">Copy launch log</string>
+    <string name="game_crash_minidump_line">Native minidump: %1$s</string>
     <string name="game_crash_log_unavailable">The crash log could not be read.</string>
     <string name="game_crash_close">Close</string>
     <string name="game_crash_open_log">Open crash log</string>
