@@ -1,32 +1,23 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.11",
-  "summary": "Minecraft 1.26.40+ launches no longer fail or crash while loading native libraries: arm64 launches now load maesdk and PlayFab before libminecraftpe.so, the native dependency-graph loader preloads maesdk so PlayFab cannot hit unresolved symbols, and installed 32-bit profiles run on the game's own relinked SDK stack.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.12",
+  "summary": "Navigation bar tabs now collapse to icons when the screen runs out of space, and Minecraft 1.26.71.x arm64 launches no longer die with SIGSEGV inside libPlayFabMultiplayer.so because the launcher preloads the game's own version-matched maesdk instead of its bundled copy.",
   "sections": [
     {
-      "title": "maesdk loads before Minecraft on arm64",
+      "title": "Navbar tabs collapse to icons when space runs out",
       "items": [
         {
-          "text": "The bundle loader now places libmaesdk.so and libPlayFabMultiplayer.so ahead of libminecraftpe.so, and the per-library fallback loads maesdk before PlayFab. Fixes the \"library libmaesdk.so not found\" launch failure on Minecraft 1.26.40+ arm64 installs (issue #167).",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
+          "text": "Tabs that no longer fit the navigation bar shrink to icon-only items instead of being cramped or clipped, and the fit pass converges instead of flip-flopping between layouts, so every tab stays reachable on narrow screens (pull request #171).",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/171"
         }
       ]
     },
     {
-      "title": "No more SIGSEGV inside PlayFab on 1.26.70+ arm64",
+      "title": "No more SIGSEGV inside PlayFab on Minecraft 1.26.71.x arm64",
       "items": [
         {
-          "text": "The launcher preloads the bundled telemetry maesdk right before starting the native dependency-graph loader, so PlayFab's ELF constructors resolve their maesdk symbols instead of dying with SIGSEGV. Versions without a bundled telemetry library (1.27+) keep the previous behavior (issue #169).",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
-        }
-      ]
-    },
-    {
-      "title": "Installed 32-bit profiles run on the game's own SDK stack",
-      "items": [
-        {
-          "text": "Installed arm32 launches now relink and load the game's own SDK libraries (lcpp_g, maesdk_g, pfab_g) by path before libminecraftpe.so, matching isolated imports, and the extraction cache keeps those libraries instead of deleting them on every launch. The relink also preserves file mtimes so the extraction cache stays valid (issue #168).",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/170"
+          "text": "The native dependency-graph loader now preloads the game's own extracted libmaesdk.so, version-matched with the game's libPlayFabMultiplayer.so, and keeps the launcher-bundled copy only as a fallback, so PlayFab's ELF constructors resolve their maesdk symbols instead of crashing on launch. Cached support libraries are also refreshed on extraction cache misses so an installed Minecraft update cannot pair an old maesdk with the new game's PlayFab (issue #172).",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/173"
         }
       ]
     }
