@@ -28,8 +28,6 @@ import org.levimc.launcher.core.packages.engine.SemVer;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.activities.UpdateDetailsActivity;
 import org.levimc.launcher.ui.activities.UpdateInstallActivity;
-import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -138,11 +136,15 @@ public class GithubReleaseUpdater {
 
     /** A release to update to: its tag and the download URL of its APK. */
     static final class Release {
-        final String version, apkUrl;
+        final String version, title, notes, apkUrl;
+        final long apkSize;
 
-        Release(String version, String apkUrl) {
+        Release(String version, String title, String notes, String apkUrl, long apkSize) {
             this.version = version;
+            this.title = title;
+            this.notes = notes;
             this.apkUrl = apkUrl;
+            this.apkSize = apkSize;
         }
     }
 
@@ -159,19 +161,23 @@ public class GithubReleaseUpdater {
             if (!r.has("tag_name") || !r.get("tag_name").isJsonPrimitive()) continue;
             String tag = r.get("tag_name").getAsString();
             String apk = null;
+            long apkSize = -1L;
             if (r.get("assets") instanceof JsonArray) {
                 for (JsonElement a : r.getAsJsonArray("assets")) {
                     JsonObject asset = a.isJsonObject() ? a.getAsJsonObject() : null;
                     if (asset != null && asset.has("name") && asset.get("name").getAsString().endsWith(APK_ASSET_KEYWORD)
                             && asset.has("browser_download_url")) {
                         apk = asset.get("browser_download_url").getAsString();
+                        apkSize = asset.has("size") && asset.get("size").isJsonPrimitive() ? asset.get("size").getAsLong() : -1L;
                         break;
                     }
                 }
             }
             if (apk == null) continue;
             try {
-                if (compareVersion(tag, localVersion) > 0) return new Release(tag, apk);
+                String title = r.has("name") && r.get("name").isJsonPrimitive() ? r.get("name").getAsString() : tag;
+                String notes = r.has("body") && r.get("body").isJsonPrimitive() ? r.get("body").getAsString() : "";
+                if (compareVersion(tag, localVersion) > 0) return new Release(tag, title, notes, apk, apkSize);
             } catch (RuntimeException ignored) {
             }
         }
@@ -212,7 +218,7 @@ public class GithubReleaseUpdater {
                 String localVersion = localVersion();
                 Release r = fetch(localVersion);
                 if (r != null) {
-                    showUpdateDialog(r.version, r.apkUrl);
+                    openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, false);
                 } else {
                     activity.runOnUiThread(() ->
                             Toast.makeText(activity, activity.getString(R.string.already_latest_version, localVersion), Toast.LENGTH_SHORT).show());
@@ -233,40 +239,11 @@ public class GithubReleaseUpdater {
                 if (r == null) return;
                 SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
                 String ignoredVersion = prefs.getString(PREF_IGNORED_VERSION, "");
-                if (!ignoredVersion.equals(r.version)) showUpdateDialogWithIgnore(r.version, r.apkUrl);
+                if (!ignoredVersion.equals(r.version)) openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, true);
             } catch (Exception e) {
                 Log.e(TAG, "Update check failed: " + e.getMessage());
             }
         }, "update-check").start();
-    }
-
-    private void showUpdateDialog(String version, String url) {
-        activity.runOnUiThread(() -> {
-            CustomAlertDialog dialog = new CustomAlertDialog(activity);
-            dialog.setTitleText(activity.getString(R.string.new_version_found, version));
-            dialog.setMessage(activity.getString(R.string.update_question));
-            dialog.setPositiveButton(activity.getString(R.string.download_update), (d) -> downloadAndInstall(url, version, null));
-            dialog.setNegativeButton(activity.getString(R.string.cancel), null);
-            dialog.show();
-        });
-    }
-
-    private void showUpdateDialogWithIgnore(String version, String url) {
-        activity.runOnUiThread(() -> {
-            CustomAlertDialog dialog = new CustomAlertDialog(activity);
-            dialog.setTitleText(activity.getString(R.string.new_version_found, version));
-            dialog.setMessage(activity.getString(R.string.update_question));
-            dialog.setPositiveButton(activity.getString(R.string.download_update), (d) -> downloadAndInstall(url, version, null));
-            dialog.setNegativeButton(activity.getString(R.string.cancel), null);
-            dialog.setNeutralButton(activity.getString(R.string.ignore_this_version), (d) -> ignoreThisVersion(version));
-            dialog.show();
-        });
-    }
-
-    private void ignoreThisVersion(String version) {
-        SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
-        prefs.edit().putString(PREF_IGNORED_VERSION, version).apply();
-        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.version_ignored), Toast.LENGTH_SHORT).show());
     }
 
     public static void releaseUpdateFlow() {
