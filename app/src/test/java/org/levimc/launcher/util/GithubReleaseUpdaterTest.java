@@ -49,4 +49,16 @@ public class GithubReleaseUpdaterTest {
         assertEquals("https://gh-proxy.org/https://github.com/o/r/releases/download/v1/a.apk", dl.get(0));
         assertEquals("https://github.com/o/r/releases/download/v1/a.apk", dl.get(dl.size() - 1));
     }
+
+    @Test
+    public void fallsBackToTagEmptyNotesAndMinusOneSize() {
+        JsonArray releases = JsonParser.parseString("["
+                + "{\"tag_name\":\"v2.0.0\",\"prerelease\":false,"
+                + "\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\"}]}"
+                + "]").getAsJsonArray();
+        GithubReleaseUpdater.Release release = GithubReleaseUpdater.select(releases, "1.0.0", false);
+        assertEquals("v2.0.0", release.title);
+        assertEquals("", release.notes);
+        assertEquals(-1L, release.apkSize);
+    }
 }

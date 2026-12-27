@@ -46,7 +46,6 @@ public class GithubReleaseUpdater {
     private static final String TAG = "GithubReleaseUpdater";
     private static final String GITHUB_RELEASES_API = "https://api.github.com/repos/%s/%s/releases";
     private static final String APK_ASSET_KEYWORD = ".apk";
-    private static final String PREF_IGNORED_VERSION = "update_ignored_version";
     /**
      * The GitHub proxies the release list and the APK are fetched through when GitHub cannot be reached, as the
      * desktop's update.go does: tried after GitHub, or before it when mirroring (mainland China).
@@ -237,9 +236,7 @@ public class GithubReleaseUpdater {
                 String localVersion = localVersion();
                 Release r = fetch(localVersion);
                 if (r == null) return;
-                SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
-                String ignoredVersion = prefs.getString(PREF_IGNORED_VERSION, "");
-                if (!ignoredVersion.equals(r.version)) openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, true);
+                openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, true);
             } catch (Exception e) {
                 Log.e(TAG, "Update check failed: " + e.getMessage());
             }
