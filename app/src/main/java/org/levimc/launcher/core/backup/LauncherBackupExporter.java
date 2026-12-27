@@ -117,7 +117,7 @@ public final class LauncherBackupExporter {
                 case "accent_color", "wallpaper_accent_color", "wallpaper_accent_enabled",
                         "accent_color_light", "accent_color_dark", "bg_image_blur",
                         "bg_image_brightness", "nav_bar_position", "tab_swipe_nav",
-                        "bg_animation", "bg_opacity", "seasonal_snowfall" -> true;
+                        "bg_animation", "bg_opacity", "seasonal_snowfall", "bg_media_type" -> true;
                 default -> false;
             };
         }
@@ -131,7 +131,7 @@ public final class LauncherBackupExporter {
     }
 
     private static String addFile(Context app, JsonArray files, Map<String, String> writtenFiles,
-                                   long[] totalFileBytes, String path) {
+                                   long[] totalFileBytes, String path) throws LauncherBackupException {
         if (path == null || path.isEmpty()) return null;
         File file = new File(path);
         try {
@@ -140,9 +140,11 @@ public final class LauncherBackupExporter {
             if (!root.equals(canonical.getParentFile()) || !canonical.isFile()) return null;
             String existing = writtenFiles.get(canonical.getAbsolutePath());
             if (existing != null) return existing;
-            if (canonical.length() <= 0 || canonical.length() > LauncherBackupFormat.MAX_FILE_BYTES
+            if (canonical.length() <= 0) return null;
+            if (canonical.length() > LauncherBackupFormat.MAX_FILE_BYTES
                     || totalFileBytes[0] + canonical.length() > LauncherBackupFormat.MAX_TOTAL_FILE_BYTES) {
-                return null;
+                throw new LauncherBackupException(LauncherBackupException.Reason.TOO_LARGE,
+                        "Wallpaper file is too large for backup");
             }
             byte[] bytes = readFile(canonical);
             String id = "file-" + (writtenFiles.size() + 1);
@@ -156,8 +158,11 @@ public final class LauncherBackupExporter {
             entry.addProperty("data", Base64.getEncoder().encodeToString(bytes));
             files.add(entry);
             return id;
+        } catch (LauncherBackupException error) {
+            throw error;
         } catch (IOException | RuntimeException error) {
-            return null;
+            throw new LauncherBackupException(LauncherBackupException.Reason.CORRUPTED,
+                    "Could not read wallpaper file", error);
         }
     }
 

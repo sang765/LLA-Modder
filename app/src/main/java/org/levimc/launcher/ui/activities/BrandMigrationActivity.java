@@ -98,7 +98,7 @@ public class BrandMigrationActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         BrandMigrationChecker.dialogFinished();
-        exporter.shutdownNow();
+        exporter.shutdown();
     }
 
     private void showMigrationDialog() {
@@ -124,7 +124,6 @@ public class BrandMigrationActivity extends AppCompatActivity {
                 .setPositiveButton(getString(R.string.brand_migration_download), v -> {
                     handled[0] = true;
                     finishingChoice = true;
-                    BrandMigrationChecker.suppressAutoPrompt(this);
                     UpdateDetailsActivity.start(this, releaseTitle, releaseNotes, releaseUrl,
                             releaseSize, false, expectedPackage, true);
                     finish();
@@ -283,7 +282,6 @@ public class BrandMigrationActivity extends AppCompatActivity {
                 .setPositiveButton(getString(R.string.brand_migration_download), v -> {
                     handled[0] = true;
                     finishingChoice = true;
-                    BrandMigrationChecker.suppressAutoPrompt(this);
                     UpdateDetailsActivity.start(this, releaseTitle, releaseNotes, releaseUrl,
                             releaseSize, false, expectedPackage, true);
                     finish();
