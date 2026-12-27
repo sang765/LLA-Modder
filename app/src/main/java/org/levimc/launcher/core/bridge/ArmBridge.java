@@ -125,6 +125,18 @@ public final class ArmBridge {
         }
     }
 
+    public static String preloadLibrary(String path) {
+        if (!ensureLibraryLoaded()) {
+            return "libarmbridge.so is not available";
+        }
+        try {
+            String error = nativePreloadLibrary(path);
+            return error == null ? "" : error;
+        } catch (UnsatisfiedLinkError | RuntimeException error) {
+            return describe(error);
+        }
+    }
+
     private static String describe(Throwable error) {
         return error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
     }
@@ -144,4 +156,6 @@ public final class ArmBridge {
     private static native String nativeSendLoadMod(String modId, String path);
 
     private static native void nativeDisconnect();
+
+    private static native String nativePreloadLibrary(String path);
 }

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.res.AssetManager
 import android.os.SystemClock
 import android.util.Log
+import org.levimc.launcher.core.bridge.ArmBridge
 import org.levimc.launcher.core.versions.GameVersion
 import org.levimc.launcher.util.LauncherStorage
 import org.levimc.launcher.util.NativeBridgeHelper
@@ -666,6 +667,23 @@ class GamePackageManager private constructor(
 
         val resolvedPath = resolveLibraryPath(name)
         val libFile = resolvedPath?.let(::File) ?: File(nativeLibDir, fileName)
+        if (!android.os.Process.is64Bit() && fileName == "libpairipcore.so" &&
+            libFile.isFile && libFile.length() > 0
+        ) {
+            val preloadError = ArmBridge.preloadLibrary(libFile.absolutePath)
+            if (preloadError.isEmpty()) {
+                val source = "linker preload"
+                return LibraryLoadResult(
+                    normalizedName,
+                    fileName,
+                    source,
+                    true,
+                    elapsedSince(startedAt),
+                    libFile.absolutePath
+                )
+            }
+            Log.w(TAG, "Linker preload failed for $fileName: $preloadError")
+        }
         return loadExtractedLibrary(libFile, name, normalizedName, startedAt)
     }
 
@@ -773,6 +791,9 @@ class GamePackageManager private constructor(
         if (patchInjectedLibs.isNotEmpty()) {
             dropUnusedPatchDeps(listener)
         }
+        if (!android.os.Process.is64Bit() && requiresMallocRedirect()) {
+            bypassMallocRedirectOn32Bit(trace, listener)
+        }
         val allLibs = if (android.os.Process.is64Bit()) {
             buildList {
                 for (lib in requiredLibs) {
@@ -810,7 +831,12 @@ class GamePackageManager private constructor(
             )
             libs.toTypedArray()
         }
-        val loadableLibs = allLibs.filterNot { lib ->
+        val libsToLoad = if (android.os.Process.is64Bit()) {
+            allLibs
+        } else {
+            allLibs.filterNot { it == "libMallocRedirect.so" }.toTypedArray()
+        }
+        val loadableLibs = libsToLoad.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
             excludeLibs.contains(libName) || excludeLibs.contains(lib)
         }
@@ -818,7 +844,7 @@ class GamePackageManager private constructor(
         var loadIndex = 0
         val results = mutableListOf<LibraryLoadResult>()
 
-        allLibs.forEach { lib ->
+        libsToLoad.forEach { lib ->
             val libName = normalizeLibraryName(lib)
             if (excludeLibs.contains(libName) || excludeLibs.contains(lib)) {
                 val reason = excludeReasons[libName]
@@ -891,6 +917,33 @@ class GamePackageManager private constructor(
             listener?.onLog("DT_NEEDED edge kept: $neededName ($reason)")
             trace?.mark("DT_NEEDED edge kept", "$neededName ($reason)")
             false
+        }
+    }
+
+    private var mallocRedirectBypassed = false
+
+    private fun bypassMallocRedirectOn32Bit(
+        trace: LaunchTrace?,
+        listener: MinecraftRuntimePreparer.ProgressListener?
+    ) {
+        if (android.os.Process.is64Bit() || mallocRedirectBypassed) return
+        mallocRedirectBypassed = true
+        val reason = try {
+            PatchDependencyPatcher.forceDropNeeded(
+                File(nativeLibDir, "libminecraftpe.so"),
+                "libMallocRedirect.so"
+            )
+        } catch (error: Throwable) {
+            error.message ?: error.javaClass.simpleName
+        }
+        if (reason == null || reason == "DT_NEEDED entry not found") {
+            Log.w(TAG, "Bypassed DT_NEEDED edge: libMallocRedirect.so")
+            listener?.onLog("Bypassed DT_NEEDED edge: libMallocRedirect.so (32-bit allocator consistency)")
+            trace?.mark("DT_NEEDED edge bypassed", "libMallocRedirect.so (32-bit)")
+        } else {
+            Log.w(TAG, "DT_NEEDED edge kept for libMallocRedirect.so: $reason")
+            listener?.onLog("DT_NEEDED edge kept: libMallocRedirect.so ($reason)")
+            trace?.mark("DT_NEEDED edge kept", "libMallocRedirect.so ($reason)")
         }
     }
 
