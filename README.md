@@ -136,8 +136,10 @@ dialog to save launcher settings and Xbox accounts, then import that file in
 LLAM under **Settings → About → Import backup**. Keep the old app installed
 until the import is verified.
 Versions, worlds and mods are not part of that backup; use the existing
-instance backup flow, and see [docs/llam-migration.md](docs/llam-migration.md)
-for the full scope and release sequence.
+instance backup flow before uninstalling the old app (old backups are under
+`Download/LeviLauncher Modder/Backups`), and see
+[docs/llam-migration.md](docs/llam-migration.md) for the full scope and
+release sequence.
 
 ---
 

@@ -40,6 +40,12 @@ It does not contain Minecraft versions, worlds, resource packs, mods, APKs,
 Discord credentials, Android permissions, installer method, storage paths or
 caches. Game content needs the existing instance backup flow.
 
+Each imported game version lives under the old package's private external
+storage, which LLAM cannot read directly. Before removing LeviLauncher Modder,
+back up each needed instance from the old app (its backups are saved under
+`Download/LeviLauncher Modder/Backups`), then import those instance archives in
+LLAM. LLAM's own instance backups use `Download/LLAM/Backups`.
+
 ## File format
 
 Version 1 uses a binary envelope with the `LLAM` magic, an envelope version,
