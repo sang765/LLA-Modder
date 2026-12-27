@@ -1,32 +1,23 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.13",
-  "summary": "Minecraft 1.26.71.x launches no longer die right after the game starts, crashes that the launcher's own handler misses now surface the game's crash dump in a reportable dialog, and the Compose update screen with the ask card is back after an upstream sync had orphaned it.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.14",
+  "summary": "32-bit launches on Minecraft 1.26.70+ and 1.26.71 no longer abort with Scudo chunk corruption or hang at the libpairipcore step: the game's mimalloc redirect is bypassed on 32-bit so every library shares one allocator, and libpairipcore.so is preloaded without running its JNI_OnLoad.",
   "sections": [
     {
-      "title": "No more SIGSEGV right after the game starts on 1.26.71.x",
+      "title": "No more Scudo corruption on 32-bit 1.26.70+",
       "items": [
         {
-          "text": "The telemetry stubs now match the SDK that ships with Minecraft 1.26.71.1: HttpClient.setSystemInfo passes the new seventh device-class string (Android.PC or Android.Phone) and LogManager declares the lifecycle natives the new SDK resolves by name, so PlayFab-era init and OneDS telemetry startup no longer crash the launcher process right after entering the game (minidump-confirmed, issue #172 follow-up).",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/175"
+          "text": "The launcher used to load the game's libc++_shared.so in a separate dlopen group before libMallocRedirect.so, so the C++ runtime's malloc bound to libc's Scudo while libminecraftpe.so bound to mimalloc; freeing one allocator's memory with the other aborted the process inside the game's constructors. 32-bit launches now drop the libMallocRedirect.so dependency edge and keep every library on Scudo, while arm64 keeps mimalloc.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/179"
         }
       ]
     },
     {
-      "title": "The crash dialog now catches Breakpad-handled crashes",
+      "title": "32-bit launches no longer hang at libpairipcore.so",
       "items": [
         {
-          "text": "Minecraft installs its own Breakpad signal handler after the launcher initializes xCrash, so some crashes never produced a launcher-side report and the player was bounced back to the launcher silently. The dialog now falls back to the game's own crash artifacts (.crashedsession summary plus the matching .dmp) from the profile crash folders, shows the minidump path, and points copy, share and open at the dump so reports reach the developer.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/177"
-        }
-      ]
-    },
-    {
-      "title": "The Compose update screen is back",
-      "items": [
-        {
-          "text": "The mcmodpack upstream sync had routed update checks to a plain dialog with a direct system install, leaving the Material 3 Expressive update screen unreachable. Update checks open the fork screen again — ask card on launch, release notes with the Markdown renderer, APK size chip, download progress and Shizuku/Root install — while keeping the proxy/mirror fetch improvements.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/178"
+          "text": "System.load on libpairipcore.so made ART run its JNI_OnLoad, which never returned on 32-bit Android 16 and left the launch stuck at step 4/7. The library is now preloaded through a native dlopen in libarmbridge, which maps it and runs its constructors without calling JNI_OnLoad, so libminecraftpe.so can resolve ExecuteProgram and the launch continues.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/179"
         }
       ]
     }
