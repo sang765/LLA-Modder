@@ -24,6 +24,16 @@ public class LogManager {
 
     public static native boolean isViewerEnabled();
 
+    public static native void endActivity();
+
+    public static native void pauseActivity();
+
+    public static native void resumeActivity();
+
+    public static native boolean startActivity();
+
+    public static native void waitPause();
+
     private static native int nativeFlush();
 
     private static native int nativeFlushAndTeardown();

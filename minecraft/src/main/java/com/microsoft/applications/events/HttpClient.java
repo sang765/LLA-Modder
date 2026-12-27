@@ -48,7 +48,7 @@ public class HttpClient {
 
     public native void setDeviceInfo(String str, String str2, String str3);
 
-    public native void setSystemInfo(String str, String str2, String str3, String str4, String str5, String str6);
+    public native void setSystemInfo(String str, String str2, String str3, String str4, String str5, String str6, String str7);
 
     static class FutureShim extends FutureTask<Boolean> {
         FutureShim(Request request) {
@@ -98,6 +98,10 @@ public class HttpClient {
         return str.substring(0, length) + ':' + str.substring(length);
     }
 
+    private String getDeviceClass(Context context) {
+        return context.getResources().getConfiguration().isLayoutSizeAtLeast(3) ? "Android.PC" : "Android.Phone";
+    }
+
     private void calculateAndSetSystemInfo(Context context) throws PackageManager.NameNotFoundException {
         PackageInfo packageInfo;
         String str;
@@ -120,7 +124,7 @@ public class HttpClient {
             str3 = "GECOS III";
         }
         String str4 = str3;
-        setSystemInfo(String.format("A:%s", packageName), str2, languageTag, str4, String.format("%s %s", str4, Build.VERSION.INCREMENTAL), timeZone);
+        setSystemInfo(String.format("A:%s", packageName), str2, languageTag, str4, String.format("%s %s", str4, Build.VERSION.INCREMENTAL), timeZone, getDeviceClass(context));
     }
 
     private String calculateID(Context context) {
