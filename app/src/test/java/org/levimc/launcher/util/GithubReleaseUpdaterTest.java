@@ -17,13 +17,19 @@ public class GithubReleaseUpdaterTest {
         return JsonParser.parseString("["
                 + "{\"tag_name\":\"v1.3.0-beta.1\",\"prerelease\":true,\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/b.apk\"}]},"
                 + "{\"tag_name\":\"v1.2.1\",\"prerelease\":false,\"assets\":[{\"name\":\"notes.txt\",\"browser_download_url\":\"https://github.com/x/n\"}]},"
-                + "{\"tag_name\":\"v1.2.0\",\"prerelease\":false,\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\"}]}"
+                + "{\"tag_name\":\"v1.2.0\",\"name\":\"LeviLauncher v1.2.0\",\"body\":\"Release notes body\",\"prerelease\":false,"
+                + "\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\",\"size\":12345}]}"
                 + "]").getAsJsonArray();
     }
 
     @Test
     public void selectsTheNewestReleaseWithAnApkAndPrereleasesOnlyForBeta() {
-        assertEquals("v1.2.0", GithubReleaseUpdater.select(releases(), "1.1.0", false).version);
+        GithubReleaseUpdater.Release release = GithubReleaseUpdater.select(releases(), "1.1.0", false);
+        assertEquals("v1.2.0", release.version);
+        assertEquals("LeviLauncher v1.2.0", release.title);
+        assertEquals("Release notes body", release.notes);
+        assertEquals("https://github.com/x/a.apk", release.apkUrl);
+        assertEquals(12345L, release.apkSize);
         assertEquals("v1.3.0-beta.1", GithubReleaseUpdater.select(releases(), "1.1.0", true).version);
         assertNull(GithubReleaseUpdater.select(releases(), "1.2.0", false));
         assertTrue(GithubReleaseUpdater.compareVersion("1.3.0", "1.3.0-beta.1") > 0);
@@ -42,5 +48,17 @@ public class GithubReleaseUpdaterTest {
         List<String> dl = GithubReleaseUpdater.downloadUrls("https://github.com/o/r/releases/download/v1/a.apk", true);
         assertEquals("https://gh-proxy.org/https://github.com/o/r/releases/download/v1/a.apk", dl.get(0));
         assertEquals("https://github.com/o/r/releases/download/v1/a.apk", dl.get(dl.size() - 1));
+    }
+
+    @Test
+    public void fallsBackToTagEmptyNotesAndMinusOneSize() {
+        JsonArray releases = JsonParser.parseString("["
+                + "{\"tag_name\":\"v2.0.0\",\"prerelease\":false,"
+                + "\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\"}]}"
+                + "]").getAsJsonArray();
+        GithubReleaseUpdater.Release release = GithubReleaseUpdater.select(releases, "1.0.0", false);
+        assertEquals("v2.0.0", release.title);
+        assertEquals("", release.notes);
+        assertEquals(-1L, release.apkSize);
     }
 }
