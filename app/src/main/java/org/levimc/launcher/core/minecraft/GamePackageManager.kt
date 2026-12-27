@@ -246,7 +246,7 @@ class GamePackageManager private constructor(
             if (version != null && !version.isInstalled) {
                 apkFiles.forEach { extractExtraLibs(it.absolutePath, outputDir, getDeviceAbi()) }
             }
-            copySupportLibsFromNativeDir(outputDir)
+            copySupportLibsFromNativeDir(outputDir, overwrite = false)
             return
         }
         report("Minecraft library cache miss: extracting libraries")
@@ -258,7 +258,7 @@ class GamePackageManager private constructor(
                 copyFromNativeDir(appInfo.nativeLibraryDir, outputDir, remaining)
 
             }
-            copySupportLibsFromNativeDir(outputDir)
+            copySupportLibsFromNativeDir(outputDir, overwrite = true)
         }
         for (apk in apkFiles) {
             if (remaining.isEmpty()) break
@@ -351,7 +351,7 @@ class GamePackageManager private constructor(
         }
     }
 
-    private fun copySupportLibsFromNativeDir(outputDir: File) {
+    private fun copySupportLibsFromNativeDir(outputDir: File, overwrite: Boolean) {
         val appInfo = packageContext?.applicationInfo ?: return
         val source = File(appInfo.nativeLibraryDir)
         if (!source.isDirectory) {
@@ -359,7 +359,7 @@ class GamePackageManager private constructor(
         }
         for (lib in supportCacheLibs) {
             val dstFile = File(outputDir, lib)
-            if (dstFile.exists() && dstFile.length() > 0) {
+            if (!overwrite && dstFile.exists() && dstFile.length() > 0) {
                 continue
             }
             val srcFile = File(source, lib)
@@ -569,7 +569,11 @@ class GamePackageManager private constructor(
     }
 
     private val telemetryLibraryPath by lazy {
-        if (hasBundledTelemetryLibrary()) gxcoreLibraryPath(MAE_SDK) else null
+        if (hasBundledTelemetryLibrary()) {
+            resolveLibraryPath(MAE_SDK) ?: gxcoreLibraryPath(MAE_SDK)
+        } else {
+            null
+        }
     }
 
     fun hasBundledTelemetryLibrary(): Boolean =
