@@ -13,6 +13,7 @@ public class CenteredNavbarLayout extends LinearLayout {
     private boolean labelsCollapsed;
     private int fullTabsContentWidth;
     private int appNameWidth;
+    private TextView appNameView;
 
     public CenteredNavbarLayout(Context context) {
         this(context, null);
@@ -32,7 +33,7 @@ public class CenteredNavbarLayout extends LinearLayout {
         int specWidth = MeasureSpec.getSize(widthMeasureSpec);
         int heightPadding = getPaddingTop() + getPaddingBottom();
         int naturalWidth = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
-        for (int round = 0; round < 2; round++) {
+        for (int round = 0; round < 3; round++) {
             boolean changed = measureAndFit(specWidth, heightMeasureSpec, heightPadding, naturalWidth);
             if (!changed) break;
         }
@@ -51,7 +52,8 @@ public class CenteredNavbarLayout extends LinearLayout {
         end.measure(naturalWidth, getChildMeasureSpec(heightMeasureSpec,
                 heightPadding + endParams.topMargin + endParams.bottomMargin, endParams.height));
 
-        TextView appName = findViewById(R.id.nav_app_name);
+        if (appNameView == null) appNameView = findViewById(R.id.nav_app_name);
+        TextView appName = appNameView;
         boolean nameShown = appName == null || appName.getVisibility() != GONE;
         int nameBlockWidth = 0;
         if (appName != null) {
