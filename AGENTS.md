@@ -1,13 +1,13 @@
 # AGENTS.md
 
 Guidance for AI coding agents (and humans) working in this repository. CI
-enforces several of these rules mechanically — read this before changing
+enforces several of these rules mechanically - read this before changing
 anything.
 
 ## What this repo is
 
 LLAM (`sang765/LLA-Modder`, Gradle root project
-`levilauncher`) — an Android launcher for licensed Minecraft: Bedrock Edition
+`levilauncher`) - an Android launcher for licensed Minecraft: Bedrock Edition
 players: import a game APK and run it without installing, load native `.so`
 mods, manage versions / worlds / resource packs, Xbox friends, Discord RPC.
 
@@ -28,13 +28,13 @@ It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/
 | `app/` | The launcher (Kotlin, some Java; ViewBinding + Compose). `core/` = logic (`minecraft`, `packages`, `play`, `versions`, `auth`, `xbox`, `discord`, `curseforge`, `news`, `crash`, …), `ui/` = screens & dialogs, plus `util/`, `settings/`, `preloader/`. |
 | `minecraft/` | Java stub of the game's Java side (namespace `com.mojang.minecraftpe`): the Java/JNI contract the launcher and native mods rely on. Do not reshape casually. |
 | `pojav_controls/` | Virtual on-screen controls (Java). |
-| `app/src/main/cpp/` | Native code. CMake root builds `preloader` (mod loader — git submodule), `libHttpClient` (submodule), `worldtools` (level/NBT editing, vendored leveldb / zstd / snappy / nbt), `loghook`. |
+| `app/src/main/cpp/` | Native code. CMake root builds `preloader` (mod loader - git submodule), `libHttpClient` (submodule), `worldtools` (level/NBT editing, vendored leveldb / zstd / snappy / nbt), `loghook`. |
 | `app/src/main/jniLibs/` | Prebuilt closed third-party `.so` files (`libgxcore.so`, `libPlayFabMultiplayer.so`, Discord/MAE stubs). Never rebuild or hand-edit. |
 | `e2e/` | End-to-end launch test on a device/emulator with a placeholder game (opt-in module, `-Plevi.e2e=true`). See `e2e/README.md`. |
-| `resources/launcher/` | `changelog.json` + `news.json` — release notes & in-app news, validated by CI. |
+| `resources/launcher/` | `changelog.json` + `news.json` - release notes & in-app news, validated by CI. |
 | `resources/preloader/` | Preloader signature rules source. |
 | `scripts/` | CI guards, release-notes generation, locale normalization, closed-SDK stub generators. |
-| `examples/` | Native mod examples (`full-cpp-mod`, `mod-menu-api`) — reference for the preload-native mod API. |
+| `examples/` | Native mod examples (`full-cpp-mod`, `mod-menu-api`) - reference for the preload-native mod API. |
 | `docs/arm32-arm64-bridge.md` | Native ABI bridge design between armeabi-v7a and arm64-v8a LeviLamina mods. |
 
 ## Environment
@@ -49,12 +49,12 @@ git clone --recursive https://github.com/sang765/LLA-Modder.git
 # existing checkout: git submodule update --init --recursive
 ```
 
-Required local files — never commit them (already in `.gitignore`):
+Required local files - never commit them (already in `.gitignore`):
 
-- `app/google-services.json` — any valid-shaped file builds; CI writes a placeholder.
-- `local.properties` — `sdk.dir`, plus optional keys:
-  - `curseforge.api_key=...` — CurseForge browsing (builds without it just hide the UI).
-  - `dev.skip_play_store_check=true` — debug-only escape for emulators without Play.
+- `app/google-services.json` - any valid-shaped file builds; CI writes a placeholder.
+- `local.properties` - `sdk.dir`, plus optional keys:
+  - `curseforge.api_key=...` - CurseForge browsing (builds without it just hide the UI).
+  - `dev.skip_play_store_check=true` - debug-only escape for emulators without Play.
 - `discord.properties` (or gradle props): `discord.application_id`,
   `discord.client_id`, `discord.large_image`. `0` disables the integration.
 - `levi.gxcoreBundle=<path>` (or `LEVI_GXCORE_BUNDLE`) swaps in a different packed
@@ -77,11 +77,11 @@ Required local files — never commit them (already in `.gitignore`):
 python e2e/run_e2e.py [--version 1.26.70.1] [--serial <id>]   # device/emulator, arm64
 ```
 
-**Low-RAM machines — never build locally.** Before any local Gradle build,
+**Low-RAM machines - never build locally.** Before any local Gradle build,
 check available memory (`free -h`, read the `available` column). If it is below
 ~6 GiB, the machine is too low-RAM for this build, which requests a 4 GiB heap
 (`org.gradle.jvmargs=-Xmx4096m`) and spawns native toolchains. Do NOT run
-Gradle, `make`, `xmake`, or any other locally-built artifact on such a machine —
+Gradle, `make`, `xmake`, or any other locally-built artifact on such a machine -
 do not "just try" a smaller variant, and do not stop the daemon and retry.
 Instead:
 
@@ -94,13 +94,13 @@ Instead:
 
 This is a hard rule, not a suggestion: a local build attempt on a low-RAM
 machine can OOM-kill the build, gradle daemon, and the shell. RAM only gates
-the *build*, never the edit — committing and pushing are fine on any machine.
+the *build*, never the edit - committing and pushing are fine on any machine.
 
 - ABI splits: `arm64-v8a`, `armeabi-v7a`, plus `universal`. All splits share one
   versionCode; `versionName` comes from the latest `v*` git tag, `versionCode`
-  from a timestamp — the version lives only in tags.
+  from a timestamp - the version lives only in tags.
 - The launcher itself ships arm64-v8a; arm32 (armeabi-v7a) game profiles run on
-  the APK's own SDK stack — don't assume the launcher ABI equals the game ABI.
+  the APK's own SDK stack - don't assume the launcher ABI equals the game ABI.
 - If the Android toolchain is unavailable, at minimum run the Python guards
   below and keep the diff small and reviewable.
 
@@ -109,14 +109,14 @@ the *build*, never the edit — committing and pushing are fine on any machine.
 1. **No new comments in code.** `scripts/check_no_new_comments.py` fails the
    build if a fork commit adds any line starting with `//`, `/*`, `*`, or `*/`
    to `.java/.kt/.kts/.cpp/.cc/.c/.h/.hpp/.py/.sh` files. Existing comments
-   stay; do not add new ones — not even "helpful" ones, KDoc, or license
+   stay; do not add new ones - not even "helpful" ones, KDoc, or license
    headers. Put the explanation in the commit message or in docs instead
    (`.md`, JSON, YAML, XML, and `.gradle` files are not affected).
 2. **No AI-authorship markers in commit messages.** "co-authored-by:",
    "generated by", "ai-assisted", "ai generated" (case-insensitive) all fail
    CI. A human `Signed-off-by:` trailer is fine and matches history.
 3. **Conventional Commits** with an optional scope: `feat:`, `fix(native):`,
-   `chore(ci):`, `docs(readme):`, `i18n(vi):`, `refactor(play):` — see
+   `chore(ci):`, `docs(readme):`, `i18n(vi):`, `refactor(play):` - see
    `git log`. Small, focused commits; one feature or one bug fix each; the
    body explains the *why*.
 4. **No secrets.** No API keys, tokens, `local.properties`, keystores, or
@@ -124,11 +124,13 @@ the *build*, never the edit — committing and pushing are fine on any machine.
 5. **Behavior change => docs update.** Update `README*.md` and this file when a
    user-visible feature or flow changes (PR template checklist).
 
-6. **No local builds on low-RAM machines.** Check `free -h` first; below ~6 GiB available RAM, do not start Gradle or any local build tool — push the branch and let CI build instead (see Build & test).
+6. **No local builds on low-RAM machines.** Check `free -h` first; below ~6 GiB available RAM, do not start Gradle or any local build tool - push the branch and let CI build instead (see Build & test).
 
-7. **Watch CI in the background — never poll.** After a push that triggers CI, start one background `gh run watch <run-id> --exit-status` and wait for the harness completion notification. Absolutely no repeated `gh run list` / `gh pr checks` polling (see Watch CI). Do not watch CI at all for non-code changes (docs, screenshots, Actions/workflow files, ...) or for runs unrelated to your change (see Watch CI point 5).
+7. **Watch CI in the background - never poll.** After a push that triggers CI, start one background `gh run watch <run-id> --exit-status` and wait for the harness completion notification. Absolutely no repeated `gh run list` / `gh pr checks` polling (see Watch CI). Do not watch CI at all for non-code changes (docs, screenshots, Actions/workflow files, ...) or for runs unrelated to your change (see Watch CI point 5).
 
-8. **Handle reviews after CI is green.** Verify every review comment against the code — never assume the reviewer is 100% right. Correct: fix, reply, resolve. Wrong: reply with the concrete error and evidence, then resolve. Never ignore a thread or resolve one silently (see Pull requests).
+8. **Handle reviews after CI is green.** Verify every review comment against the code - never assume the reviewer is 100% right. Correct: fix, reply, resolve. Wrong: reply with the concrete error and evidence, then resolve. Never ignore a thread or resolve one silently (see Pull requests).
+
+9. **Never use the em dash character (U+2014) in docs or comments.** Use a plain hyphen `-` instead in Markdown/docs, code comments, commit messages, PR/issue text, and replies. This applies to any file you create or edit, including this one.
 
 Fast offline checks before every push:
 
@@ -160,13 +162,13 @@ Every pull request must have, at creation time:
   `gh label create "<name>" --description "<one line>" --color <hex>`
   (requires repo write access; without it, ask the user to create the label).
 
-A PR missing an assignee or a label is incomplete — do not mark it ready for
+A PR missing an assignee or a label is incomplete - do not mark it ready for
 review until both are set.
 
 ### Reviews: after CI is green
 
 Once every required check on the PR is green (background watch, no
-polling — see Watch CI), process its review comments:
+polling - see Watch CI), process its review comments:
 
 1. Fetch the unresolved review threads **once**:
 
@@ -175,7 +177,7 @@ gh pr view <number> --json reviews,comments
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{id,isResolved,comments(first:20){nodes{databaseId,path,line,body,author{login}}}}}}}}' -F o=<owner> -F r=<repo> -F n=<number>
 ```
 
-   - CI red or still pending: fix the build / wait for CI first — do not
+   - CI red or still pending: fix the build / wait for CI first - do not
      process reviews against a broken or unverified head.
    - No checks at all (docs-only PR, `paths-ignore`): CI is N/A; proceed
      the same way without a watch.
@@ -193,21 +195,21 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
      `gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<threadId>`
 4. **Review is wrong:** change no code. Reply in the thread pointing out
    the specific error with evidence (file/line, actual behavior, test or
-   log reference — not just disagreement), then resolve the thread the
+   log reference - not just disagreement), then resolve the thread the
    same way. Partly-wrong reviews: fix the valid part, rebut the rest with
    evidence, then resolve.
 5. **Never** ignore a thread, resolve one without a reply, or
    batch-resolve unverified comments. If the evidence is inconclusive,
    reply asking for clarification, leave the thread open, and report it
    to the user. Plain PR conversation comments are not threads and cannot
-   be resolved — answer them with `gh pr comment <number> --body '...'`.
+   be resolved - answer them with `gh pr comment <number> --body '...'`.
 6. When fixes were pushed, post one short summary comment on the PR
    listing the handled threads and commits (skip it when nothing changed).
 
 ## Watch CI (background, never poll)
 
 After pushing a branch or PR that should trigger CI, verify the result by
-watching the run — in the background, exactly once:
+watching the run - in the background, exactly once:
 
 1. If the run ID is unknown, look it up **once**:
    `gh run list --branch <branch> --limit 1 --json databaseId,url,status`.
@@ -226,14 +228,14 @@ gh run watch <run-id> --exit-status   # run_in_background: true
 3. **Absolutely no polling.** Never repeatedly re-check CI status: no loops
    of `gh run list` / `gh run view` / `gh pr checks`, no `sleep` followed by
    another status check, no refresh-until-done cycles. The single
-   `gh run watch` process may refresh internally — the agent must not add
+   `gh run watch` process may refresh internally - the agent must not add
    its own polling on top of it.
 4. If the harness has no background execution, run one single foreground
    `gh run watch <run-id> --exit-status` and wait for it once. If it cannot
-   finish within the tool timeout, report the run URL and stop — do not fall
+   finish within the tool timeout, report the run URL and stop - do not fall
    back to polling.
 5. **Only watch CI that actually verifies your change.** Do not start a
-   watch at all — no run lookup, no background job — when the push/PR does
+   watch at all - no run lookup, no background job - when the push/PR does
    not affect code or the build, or when the run is unrelated to it:
    - docs and plain text: `*.md`, `docs/**`, README translations,
      `LICENSE` / `NOTICE` files;
@@ -259,11 +261,11 @@ gh run watch <run-id> --exit-status   # run_in_background: true
   bridge (`docs/arm32-arm64-bridge.md`) or the arm64-v8a launcher; pure 32-bit
   CPUs cannot execute arm64 code.
 - Strings: `app/src/main/res/values/strings.xml` (English) is the source of
-  truth; the ~28 `values-*/` locales are managed through Weblate — don't
+  truth; the ~28 `values-*/` locales are managed through Weblate - don't
   hand-edit other languages except for mechanical fixes.
   `scripts/normalize_locale_dirs.py` keeps the layout consistent.
 - **Vietnamese (`values-vi/`) translation style**: casual, witty, Northern
-  Vietnamese speech — playful and colloquial, like a chat with a friend from
+  Vietnamese speech - playful and colloquial, like a chat with a friend from
   Hanoi/the North, not stiff literary Vietnamese. Keep terms users know
   (Minecraft, Mod, APK, Xbox, Play Store, CurseForge, Discord, Wi-Fi, ...)
   and avoid over-translating UI/product names. Interjections and playful
@@ -273,21 +275,32 @@ gh run watch <run-id> --exit-status   # run_in_background: true
   that need action, and legal/permission text understandable at first read
   even while keeping the tone warm. Match the approximate length of the
   English source so layouts don't break, preserve `%s` / `%d` placeholders
-  and XML escaping, and don't change the meaning — tone is on top of
+  and XML escaping, and don't change the meaning - tone is on top of
   accuracy, not instead of it.
 - Do not touch without an explicit decision: `app/src/main/cpp/worldtools/vendor/`
   (vendored upstreams), both git submodules (pin upstream changes in a separate
   `chore(submodule)` commit), prebuilt `.so` files in `jniLibs`, and generated
   build output. Closed-SDK stubs are regenerated only by their scripts
   (`scripts/make_discord_stub.py`, `scripts/generate_maesdk_stub.py`).
-- Fork-specific behavior — no Play Store gate, MCPatch import, optional
+- Fork-specific behavior - no Play Store gate, MCPatch import, optional
   CurseForge, wallpaper accent, theme modes (schedule/sunrise/sunset/AMOLED)
   with per-mode accents, Shizuku/root updater, GitHub mod import, Xbox friends,
-  Discord RPC via the Java gateway — is what makes this fork. Don't silently
+  Discord RPC via the Java gateway - is what makes this fork. Don't silently
   regress it to upstream behavior during merges.
 - Licensing: Apache-2.0. Keep notices intact
   (`app/src/main/assets/licenses/`, `app/src/main/cpp/worldtools/NOTICE.txt`)
   when adding dependencies or vendored code.
+
+## Writing style (PR reviews, comments, docs)
+
+- Lead with the verdict or the problem. No thanks, praise or closing summary unless it says something specific.
+- Report only what the reader must act on. Don't list rules that were followed.
+- Short review by default: the blocking issue, why, and the fix. Max ~150 words.
+- No headings in comments under 200 words. Bullets only for separate items.
+- Put line-specific points as inline comments, not file:line refs in the body.
+- Suggest one fix, the one you'd pick.
+- Say "not verified" for anything you didn't run or check.
+- Code comments explain why, never what.
 
 ## Release content & news
 
@@ -330,10 +343,10 @@ git -C app/src/main/cpp/preloader log --oneline HEAD..FETCH_HEAD        # upstre
 git -C app/src/main/cpp/preloader rev-list --left-right --count HEAD...FETCH_HEAD
 ```
 
-- Empty log (right count `0`): the fork already contains upstream — nothing
+- Empty log (right count `0`): the fork already contains upstream - nothing
   to merge; just report that it was checked.
 - New upstream commits: merge them into the fork branch inside the submodule
-  exactly like the main repo — preserve fork-specific changes (e.g. the ARMv7
+  exactly like the main repo - preserve fork-specific changes (e.g. the ARMv7
   hooks), resolve conflicts keeping fork features, push the branch to the
   fork remote, then pin the submodule in this repo to the merge commit as a
   separate `chore(submodule): ...` commit and open a PR (assignee + label,
