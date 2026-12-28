@@ -9,14 +9,19 @@ LLAM uses two small JSON files as the source of truth. Both files are bundled in
 3. Commit the release content, create the version tag, and push both the commit and tag:
 
 ```bash
-git checkout main
+git checkout dev
 git pull --ff-only
 git add resources/launcher/changelog.json
-git commit -m "chore: prepare v1.5.16"
-git tag v1.5.16
-git push origin main
-git push origin v1.5.16
+git commit -m "chore: prepare v1.7.8-m16"
+git tag -s v1.7.8-m16 -m "LLAM v1.7.8-m16"
+git push origin dev
+git push origin v1.7.8-m16
 ```
+
+LLAM tags use `v<baseVersion>-m<forkRelease>`; increment the `m` number for
+every release and never reuse a tag. The first LLAM tag is `v1.7.8-m16`. The
+earlier `v<baseVersion>-modder.N` tags belong to the pre-rebrand package.
+Releases are cut from `dev`; the tag push starts the release workflow.
 
 The version is written only in the Git tag. `app/build.gradle` turns the most recent `v...` tag into `BuildConfig.VERSION_NAME`, so the version is not duplicated in the changelog file. The Android release workflow converts the same changelog JSON into `RELEASE_NOTES.md` and publishes it as the GitHub Release description, keeping the committed file when note generation fails.
 
@@ -45,19 +50,19 @@ Then publish it with normal Git commands:
 python3 scripts/validate_release_content.py
 git add resources/launcher/news.json
 git commit -m "news: example announcement"
-git push origin main
+git push origin dev
 ```
 
 Confirm that the public feed opens before testing refresh in the app:
 
 `https://raw.githubusercontent.com/sang765/LLA-Modder/dev/resources/launcher/news.json`
 
-If that URL returns `404: Not Found`, the `resources/launcher` files were not committed to `main`. Add and push them:
+If that URL returns `404: Not Found`, the `resources/launcher` files were not committed to `dev`. Add and push them:
 
 ```bash
 git add resources/launcher/news.json resources/launcher/changelog.json
 git commit -m "chore: publish launcher release content"
-git push origin main
+git push origin dev
 ```
 
 The app checks the GitHub-hosted file when it opens and keeps an offline cache. The `publish-news.yml` workflow detects the newly added ID and sends one FCM topic message when `notify` is `true`. Editing an existing entry does not resend a notification. Add only one new news item per commit.

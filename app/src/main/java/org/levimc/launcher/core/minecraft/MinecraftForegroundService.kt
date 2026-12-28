@@ -101,7 +101,7 @@ class MinecraftForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_llam_mark)
+            .setSmallIcon(R.drawable.ic_leaf_logo_mono)
             .setContentTitle(getString(R.string.foreground_service_notification_title))
             .setContentText(getString(R.string.foreground_service_notification_text))
             .setContentIntent(contentIntent)
