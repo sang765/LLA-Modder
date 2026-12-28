@@ -50,7 +50,11 @@ object NativeBridgeHelper {
                 val savedPackageName = appInfo?.packageName
                 val savedProcessName = if (android.os.Process.is64Bit()) {
                     try {
-                        ProcessNameNative.rename(GXCORE_LEGACY_PACKAGE)
+                        ProcessNameNative.rename(GXCORE_LEGACY_PACKAGE).also { saved ->
+                            if (saved == null) {
+                                Log.w(TAG, "The gxcore legacy process name was not applied; the running process name cannot hold ${GXCORE_LEGACY_PACKAGE.length} characters")
+                            }
+                        }
                     } catch (t: Throwable) {
                         Log.w(TAG, "Unable to apply the gxcore process name: ${t.message ?: t.javaClass.simpleName}")
                         null
@@ -79,7 +83,9 @@ object NativeBridgeHelper {
                     }
                     if (savedProcessName != null) {
                         try {
-                            ProcessNameNative.restore(savedProcessName)
+                            if (!ProcessNameNative.restore(savedProcessName)) {
+                                Log.w(TAG, "Unable to restore the process name after loading gxcore; it remains $GXCORE_LEGACY_PACKAGE")
+                            }
                         } catch (t: Throwable) {
                             Log.w(TAG, "Unable to restore the process name: ${t.message ?: t.javaClass.simpleName}")
                         }
