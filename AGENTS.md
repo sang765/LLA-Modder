@@ -19,7 +19,7 @@ It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/
 - Remotes: `origin` = this fork, `upstream` = LiteLDev. Upstream is merged
   selectively ("strategy ours"); never push to `upstream`.
 - Default branch: `dev`. Work happens on `fix/*` / `feat/*` branches. Releases
-  are `v*` tags on `main`.
+  are tags on `dev`; there is no `main` branch.
 
 ## Repo map
 
@@ -282,10 +282,16 @@ gh run watch <run-id> --exit-status   # run_in_background: true
 
 ## Release content & news
 
+- LLAM release tags use `v<baseVersion>-m<forkRelease>` (for example
+  `v1.7.8-m16`). Increment `<forkRelease>` for every LLAM release and never
+  reuse a tag. The earlier `v<baseVersion>-modder.N` tags belong to the
+  pre-rebrand package; `v1.7.8-m16` follows `v1.7.8-modder.15`.
+- Cut a release from `dev`: commit the release content, create the signed tag,
+  push the commit and then the tag. The tag push starts the release workflow.
 - `resources/launcher/changelog.json` + `news.json`: schema v1, newest-first,
   unique ids, UTC `...Z` timestamps; **English-only**. Validated by
   `scripts/validate_release_content.py`.
-- A release = commit the changelog, tag `v*`, push the tag; the release
+- A release = commit the changelog, tag `v<baseVersion>-m<forkRelease>`, push the tag; the release
   workflow builds the APKs, converts the JSON into `RELEASE_NOTES.md`, and
   publishes the GitHub Release.
 - In-app news: prepend one object to `news.json` (`id`, `title`, `summary`,

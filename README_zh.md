@@ -1,6 +1,6 @@
 <div align="center">
 
-![LLAM Logo](docs/llam-logo.svg)
+![LeviLauncher Logo](https://avatars.githubusercontent.com/u/78095377?s=200&v=4)
 
 # LLAM
 
