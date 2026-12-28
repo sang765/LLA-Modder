@@ -128,6 +128,10 @@ object MinecraftRuntimePreparer {
                     ?: throw RuntimeException("libminecraftpe.so not found in the Minecraft library cache")
                 val telemetryPath = gameManager.getBundledTelemetryPath()
                 if (telemetryPath != null) {
+                    gameManager.preloadMaesdkPrerequisites().forEach { result ->
+                        listener.onLog("Preloaded maesdk prerequisite: ${result.fileName} loaded=${result.loaded}")
+                        trace.mark("maesdk prerequisite preloaded", "${result.fileName} loaded=${result.loaded}")
+                    }
                     loadLibrary(gameManager, "maesdk", 39, true, listener, trace)
                 }
                 trace.mark("Minecraft dependency graph loading started", libraryPath)

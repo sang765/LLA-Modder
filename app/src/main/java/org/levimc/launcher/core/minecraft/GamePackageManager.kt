@@ -780,6 +780,16 @@ class GamePackageManager private constructor(
         return true
     }
 
+    fun preloadMaesdkPrerequisites(): List<LibraryLoadResult> {
+        if (!android.os.Process.is64Bit() || patchInjectedLibs.isEmpty()) return emptyList()
+        val maesdkPath = telemetryLibraryPath ?: return emptyList()
+        val order = orderSdkLibraries(listOf(MAE_SDK), patchInjectedLibs) { name ->
+            val path = if (name == MAE_SDK) maesdkPath else resolveLibraryPath(name)
+            path?.let { ElfNeededReader.readNeeded(File(it)) }.orEmpty()
+        }
+        return order.takeWhile { it != MAE_SDK }.map { name -> loadLibraryDetailed(name) }
+    }
+
     fun loadAllLibraries(
         excludeLibs: Set<String> = emptySet(),
         trace: LaunchTrace? = null,
@@ -796,13 +806,11 @@ class GamePackageManager private constructor(
         }
         val allLibs = if (android.os.Process.is64Bit()) {
             buildList {
-                for (lib in requiredLibs) {
-                    if (lib == "libminecraftpe.so") {
-                        add(MAE_SDK)
-                        add("libPlayFabMultiplayer.so")
+                addAll(
+                    orderSdkLibraries(requiredLibs.toList(), patchInjectedLibs) { name ->
+                        ElfNeededReader.readNeeded(File(nativeLibDir, name))
                     }
-                    add(lib)
-                }
+                )
                 addAll(systemLoadedLibs.filterNot { it == MAE_SDK || it == "libPlayFabMultiplayer.so" })
             }.toTypedArray()
         } else if (prepareSelfConsistentSdkStack()) {
@@ -1033,6 +1041,31 @@ class GamePackageManager private constructor(
         @JvmStatic
         fun isLauncherBundledLibrary(fileName: String): Boolean {
             return fileName in BUNDLED_LIBRARIES
+        }
+
+        internal fun orderSdkLibraries(
+            requiredLibs: List<String>,
+            patchInjectedLibs: List<String>,
+            neededOf: (String) -> List<String>,
+        ): List<String> {
+            val injected = patchInjectedLibs.toSet()
+            val ordered = LinkedHashSet<String>()
+            val placed = mutableSetOf<String>()
+            fun place(name: String) {
+                if (!placed.add(name)) return
+                for (dep in neededOf(name)) {
+                    if (dep in injected) place(dep)
+                }
+                ordered.add(name)
+            }
+            for (lib in requiredLibs) {
+                if (lib == "libminecraftpe.so") {
+                    place(MAE_SDK)
+                    place("libPlayFabMultiplayer.so")
+                }
+                place(lib)
+            }
+            return ordered.toList()
         }
 
         @JvmStatic
