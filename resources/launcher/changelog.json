@@ -1,32 +1,18 @@
 {
   "schemaVersion": 1,
-  "headline": "LLAM v1.7.8-m16",
-  "summary": "LLAM is the new identity of this fork. It installs under io.github.sang765.llam alongside LeviLauncher Modder, keeps the LeviLauncher icon, and restores launcher settings and saved Xbox accounts through the new backup import.",
+  "headline": "LLAM v1.7.8-m17",
+  "summary": "Fixes the native crash when launching Minecraft without mods after the LLAM rebrand. The bundled gxcore runtime now loads under the legacy identity it expects, so Minecraft 1.26.71.1 starts through the normal dependency-graph loader again on arm64 devices, including Android 17.",
   "sections": [
     {
-      "title": "LLAM is here",
+      "title": "No-mod launch crash fixed",
       "items": [
         {
-          "text": "The app name, Android application ID, repository links, and release APK names now use LLAM. The org.levimc.launcher source namespace and JNI contracts remain unchanged. LeviLauncher Modder v1.7.8-modder.15 stays installed as the final old-brand release, and LLAM keeps the original LeviLauncher icon with its Material You monochrome layer.",
-          "url": "https://github.com/sang765/LLA-Modder/pull/181"
-        }
-      ]
-    },
-    {
-      "title": "Import settings and Xbox accounts",
-      "items": [
+          "text": "LLAM v1.7.8-m16 could abort without mods while loading Minecraft 1.26.71.1 (SIGABRT inside libminecraftpe.so, 'Pointer tag ... was truncated') because the bundled gxcore core rejected the new io.github.sang765.llam package id. The launcher now presents the legacy identity only while gxcore loads, then restores the LLAM identity.",
+          "url": "https://github.com/sang765/LLA-Modder/pull/183"
+        },
         {
-          "text": "Use Export Backup in the final LeviLauncher Modder build, then open Settings → About → Import backup in LLAM. Import verifies the password, previews the backup, and replaces launcher settings and saved Xbox accounts after confirmation. Game versions, worlds, resource packs, and mods still need the existing instance backup flow.",
-          "url": "https://github.com/sang765/LLA-Modder/blob/dev/docs/llam-migration.md"
-        }
-      ]
-    },
-    {
-      "title": "Migration and updates",
-      "items": [
-        {
-          "text": "LeviLauncher Modder v1.7.8-modder.15 detects this stable LLAM release, shows the migration notice, and can download the matching ABI APK. LLAM self-updates only from releases with LLAM-prefixed APKs and verifies package and signature before installing.",
-          "url": "https://github.com/sang765/LLA-Modder/blob/dev/docs/llam-migration.md"
+          "text": "The upstream libgxcore.so binary is unchanged and the app stays on io.github.sang765.llam. The dependency-graph loader runs again, so the per-library fallback that mixed bionic and mimalloc is no longer used for Minecraft 1.26.70 and newer.",
+          "url": "https://github.com/sang765/LLA-Modder/pull/183"
         }
       ]
     }
