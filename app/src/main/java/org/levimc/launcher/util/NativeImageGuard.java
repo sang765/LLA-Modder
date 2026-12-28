@@ -10,7 +10,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class NativeImageGuard {
-    public static final String TOKEN = "img_v6";
+    public static final String TOKEN = "img_v7";
     private static final ConcurrentHashMap<String, FileState> CLEAN_FILES = new ConcurrentHashMap<>();
 
     private NativeImageGuard() {
@@ -51,7 +51,8 @@ public final class NativeImageGuard {
             throw new IOException("Native library is empty: " + output.getName());
         }
         boolean gxcoreReady = NativeBridgeHelper.ensureGxCoreLoaded();
-        if (gxcoreReady && !NativeBridgeHelper.rewriteImage(stagedFile.getAbsolutePath(), stagedFile.getAbsolutePath())) {
+        boolean shouldRewrite = gxcoreReady && !isMaesdk(stagedFile);
+        if (shouldRewrite && !NativeBridgeHelper.rewriteImage(stagedFile.getAbsolutePath(), stagedFile.getAbsolutePath())) {
             throw new IOException("Failed to prepare native library: " + output.getName());
         }
         try (RandomAccessFile file = new RandomAccessFile(stagedFile, "rw")) {
@@ -72,6 +73,10 @@ public final class NativeImageGuard {
     private static boolean process(File soFile, boolean ignoreMarker) {
         if (soFile == null || !soFile.isFile() || soFile.length() == 0) {
             return false;
+        }
+        if (isMaesdk(soFile)) {
+            markClean(soFile);
+            return true;
         }
         if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
             return false;
@@ -140,6 +145,10 @@ public final class NativeImageGuard {
             return false;
         }
         return NativeBridgeHelper.scanImage(inputPath(soFile.getAbsolutePath()));
+    }
+
+    private static boolean isMaesdk(File soFile) {
+        return "libmaesdk.so".equals(soFile.getName());
     }
 
     private static File cleanMarker(File file) {
