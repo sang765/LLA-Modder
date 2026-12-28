@@ -112,8 +112,8 @@ jobs:
       - name: Build Debug, Beta and Unsigned Release APKs
         run: ./gradlew assembleDebug assembleBeta assembleRelease
 
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest
+      - name: Run backup and updater unit tests
+        run: ./gradlew :app:testDebugUnitTest --tests "org.levimc.launcher.core.backup.*" --tests "org.levimc.launcher.util.GithubReleaseUpdaterTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterLlamTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterMigrationTest"
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7

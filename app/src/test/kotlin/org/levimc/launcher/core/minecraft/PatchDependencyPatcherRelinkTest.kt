@@ -24,7 +24,7 @@ class PatchDependencyPatcherRelinkTest {
         val neededOffsets: List<Int>
     )
 
-    private class ElfBuilder(soname: String, needed: List<String>, tailRefIntoSoname: Boolean) {
+    private class ElfBuilder(soname: String, needed: List<String>, private val tailRefIntoSoname: Boolean) {
         val dynstr = StringBuilder()
 
         fun intern(value: String): Int {
