@@ -16,6 +16,7 @@ import androidx.annotation.Keep
 @Keep
 object NativeBridgeHelper {
     private const val TAG = "NativeBridgeHelper"
+    private const val GXCORE_LEGACY_PACKAGE = "org.levimc.launcher"
 
     @Volatile
     private var gxcoreLoaded = false
@@ -40,6 +41,30 @@ object NativeBridgeHelper {
             if (gxcoreLoaded) {
                 true
             } else {
+                val appInfo = try {
+                    getAppContext().applicationInfo
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Application info unavailable for the gxcore load: ${t.message ?: t.javaClass.simpleName}")
+                    null
+                }
+                val savedPackageName = appInfo?.packageName
+                val savedProcessName = if (android.os.Process.is64Bit()) {
+                    try {
+                        ProcessNameNative.rename(GXCORE_LEGACY_PACKAGE).also { saved ->
+                            if (saved == null) {
+                                Log.w(TAG, "The gxcore legacy process name was not applied; the running process name cannot hold ${GXCORE_LEGACY_PACKAGE.length} characters")
+                            }
+                        }
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Unable to apply the gxcore process name: ${t.message ?: t.javaClass.simpleName}")
+                        null
+                    }
+                } else {
+                    null
+                }
+                if (appInfo != null && savedPackageName != null && savedProcessName != null) {
+                    appInfo.packageName = GXCORE_LEGACY_PACKAGE
+                }
                 try {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
@@ -52,6 +77,19 @@ object NativeBridgeHelper {
                     }
                     gxcoreFailure = message
                     false
+                } finally {
+                    if (appInfo != null && savedPackageName != null) {
+                        appInfo.packageName = savedPackageName
+                    }
+                    if (savedProcessName != null) {
+                        try {
+                            if (!ProcessNameNative.restore(savedProcessName)) {
+                                Log.w(TAG, "Unable to restore the process name after loading gxcore; it remains $GXCORE_LEGACY_PACKAGE")
+                            }
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "Unable to restore the process name: ${t.message ?: t.javaClass.simpleName}")
+                        }
+                    }
                 }
             }
         }
