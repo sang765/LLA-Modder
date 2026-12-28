@@ -1,23 +1,32 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.14",
-  "summary": "32-bit launches on Minecraft 1.26.70+ and 1.26.71 no longer abort with Scudo chunk corruption or hang at the libpairipcore step: the game's mimalloc redirect is bypassed on 32-bit so every library shares one allocator, and libpairipcore.so is preloaded without running its JNI_OnLoad.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.15",
+  "summary": "This is the final LeviLauncher Modder release. It adds the migration notice for LLAM and an encrypted backup of launcher settings and saved Xbox accounts before switching to the new app.",
   "sections": [
     {
-      "title": "No more Scudo corruption on 32-bit 1.26.70+",
+      "title": "Final LeviLauncher Modder release",
       "items": [
         {
-          "text": "The launcher used to load the game's libc++_shared.so in a separate dlopen group before libMallocRedirect.so, so the C++ runtime's malloc bound to libc's Scudo while libminecraftpe.so bound to mimalloc; freeing one allocator's memory with the other aborted the process inside the game's constructors. 32-bit launches now drop the libMallocRedirect.so dependency edge and keep every library on Scudo, while arm64 keeps mimalloc.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/179"
+          "text": "LeviLauncher Modder is becoming LLAM. Once the first stable LLAM release is available, this build checks for its LLAM APK and shows a migration notice with Export Backup, Skip, and Download LLAM. Older releases moved with the repository rename do not trigger the notice.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/180"
         }
       ]
     },
     {
-      "title": "32-bit launches no longer hang at libpairipcore.so",
+      "title": "Back up settings and Xbox accounts",
       "items": [
         {
-          "text": "System.load on libpairipcore.so made ART run its JNI_OnLoad, which never returned on 32-bit Android 16 and left the launch stuck at step 4/7. The library is now preloaded through a native dlopen in libarmbridge, which maps it and runs its constructors without calling JNI_OnLoad, so libminecraftpe.so can resolve ExecuteProgram and the launch continues.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/179"
+          "text": "Export creates a password-protected .llambackup file containing launcher settings, custom wallpaper files, and all saved Xbox accounts. The backup does not include game versions, worlds, resource packs, or mods; use the existing instance backup flow for game content.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/180"
+        }
+      ]
+    },
+    {
+      "title": "Safer LLAM download",
+      "items": [
+        {
+          "text": "Download LLAM selects the matching ABI APK, checks that its package is io.github.sang765.llam, and verifies the signing certificate before handing it to the installer. The old app stays installed and its data is not removed.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/180"
         }
       ]
     }
