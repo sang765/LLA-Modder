@@ -59,6 +59,15 @@ Required local files — never commit them (already in `.gitignore`):
   `discord.client_id`, `discord.large_image`. `0` disables the integration.
 - `levi.gxcoreBundle=<path>` (or `LEVI_GXCORE_BUNDLE`) swaps in a different packed
   `libgxcore.so`; by default the in-tree prebuilt ships.
+- The closed upstream `libgxcore.so` only accepts the legacy
+  `org.levimc.launcher` identity: its `JNI_OnLoad` checks `/proc/self/cmdline`
+  and `ApplicationInfo.packageName`, and returns `JNI_ERR` otherwise. Because
+  LLAM's Android package is `io.github.sang765.llam`,
+  `NativeBridgeHelper.ensureGxCoreLoaded()` swaps both to the legacy identity
+  only around `System.loadLibrary("gxcore")` (via the C-only `libprocname.so`)
+  and restores them afterwards. Keep that shim while the package id differs;
+  losing it brings back the per-library fallback that aborts in
+  `libminecraftpe.so` with "Pointer tag ... was truncated".
 
 ## Build & test
 
