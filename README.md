@@ -124,8 +124,19 @@ Before proceeding with LeviLauncher Modder installation, ensure that you have yo
 5. Grant the necessary permissions when prompted during installation
 6. Once installed, open LeviLauncher Modder from your application drawer
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > LeviLauncher Modder — like the upstream LeviLauncher project — requires a legitimate, licensed copy of Minecraft Bedrock Edition. Do not use this launcher with pirated or unauthorized versions of the game. Ensure your Minecraft license is valid and properly linked to your Microsoft account.
+
+### Moving to LLAM
+
+LeviLauncher Modder is becoming LLAM. The new app uses the Android package
+`io.github.sang765.llam`, so it installs alongside the old launcher and cannot
+read its private data. Before switching, use **Export Backup** in the migration
+dialog to save launcher settings and Xbox accounts, then import that file in
+LLAM's settings. Keep the old app installed until the import is verified.
+Versions, worlds and mods are not part of that backup; use the existing
+instance backup flow, and see [docs/llam-migration.md](docs/llam-migration.md)
+for the full scope and release sequence.
 
 ---
 

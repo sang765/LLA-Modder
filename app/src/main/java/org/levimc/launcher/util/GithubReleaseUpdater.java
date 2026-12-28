@@ -5,7 +5,9 @@ import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.SigningInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -30,10 +32,13 @@ import org.levimc.launcher.ui.activities.UpdateDetailsActivity;
 import org.levimc.launcher.ui.activities.UpdateInstallActivity;
 import java.io.File;
 import java.io.IOException;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipFile;
@@ -183,13 +188,59 @@ public class GithubReleaseUpdater {
         return null;
     }
 
+    static Release selectLlamMigration(JsonArray releases, String[] supportedAbis) {
+        for (JsonElement element : releases) {
+            if (!element.isJsonObject()) continue;
+            JsonObject release = element.getAsJsonObject();
+            if (release.has("draft") && release.get("draft").getAsBoolean()) continue;
+            if (release.has("prerelease") && release.get("prerelease").getAsBoolean()) continue;
+            if (!release.has("tag_name") || !release.get("tag_name").isJsonPrimitive()) continue;
+            JsonObject bestAsset = null;
+            int bestScore = -1;
+            if (release.get("assets") instanceof JsonArray) {
+                for (JsonElement assetElement : release.getAsJsonArray("assets")) {
+                    if (!assetElement.isJsonObject()) continue;
+                    JsonObject asset = assetElement.getAsJsonObject();
+                    if (!asset.has("name") || !asset.has("browser_download_url")) continue;
+                    String name = asset.get("name").getAsString();
+                    if (!name.startsWith("LLAM-") || !name.endsWith(APK_ASSET_KEYWORD)) continue;
+                    int score = 1;
+                    String[] abis = supportedAbis == null ? new String[0] : supportedAbis;
+                    for (int i = 0; i < abis.length; i++) {
+                        if (abis[i] != null && name.contains(abis[i])) {
+                            score = 100 - i;
+                            break;
+                        }
+                    }
+                    if (score == 1 && name.contains("universal")) score = 2;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestAsset = asset;
+                    }
+                }
+            }
+            if (bestAsset == null) continue;
+            try {
+                String tag = release.get("tag_name").getAsString();
+                String title = release.has("name") && release.get("name").isJsonPrimitive()
+                        ? release.get("name").getAsString() : tag;
+                String notes = release.has("body") && release.get("body").isJsonPrimitive()
+                        ? release.get("body").getAsString() : "";
+                String apk = bestAsset.get("browser_download_url").getAsString();
+                long size = bestAsset.has("size") && bestAsset.get("size").isJsonPrimitive()
+                        ? bestAsset.get("size").getAsLong() : -1L;
+                return new Release(tag, title, notes, apk, size);
+            } catch (RuntimeException ignored) {
+            }
+        }
+        return null;
+    }
+
     private String localVersion() throws PackageManager.NameNotFoundException {
         return activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
     }
 
-    /** The release to update to, read through GitHub or its proxies (blocking); null when up to date. */
-    private Release fetch(String localVersion) throws IOException {
-        boolean beta = acceptBeta(FeatureSettings.getInstance().isBetaUpdatesEnabled(), localVersion);
+    private JsonArray fetchReleaseList() throws IOException {
         IOException last = null;
         for (String url : releaseApiUrls(String.format(GITHUB_RELEASES_API, owner, repo), PackageService.mirrorEnabled())) {
             try (Response response = client.newCall(new Request.Builder().url(url + "?per_page=30").build()).execute()) {
@@ -202,13 +253,22 @@ public class GithubReleaseUpdater {
                     last = new IOException("no release list from " + url);
                     continue;
                 }
-                return select(json.getAsJsonArray(), localVersion, beta);
+                return json.getAsJsonArray();
             } catch (IOException | RuntimeException e) {
                 last = e instanceof IOException ? (IOException) e : new IOException(e.getMessage(), e);
                 Log.w(TAG, "Release list from " + url + " failed: " + e.getMessage());
             }
         }
         throw last != null ? last : new IOException("no release list");
+    }
+
+    private Release fetch(String localVersion) throws IOException {
+        boolean beta = acceptBeta(FeatureSettings.getInstance().isBetaUpdatesEnabled(), localVersion);
+        return select(fetchReleaseList(), localVersion, beta);
+    }
+
+    Release fetchLlamMigrationRelease() throws IOException {
+        return selectLlamMigration(fetchReleaseList(), Build.SUPPORTED_ABIS);
     }
 
     public void checkUpdate() {
@@ -258,6 +318,11 @@ public class GithubReleaseUpdater {
     }
 
     public void downloadAndInstall(String url, String releaseTitle, DownloadListener listener) {
+        downloadAndInstall(url, releaseTitle, null, listener);
+    }
+
+    public void downloadAndInstall(String url, String releaseTitle, String expectedPackage,
+                                   DownloadListener listener) {
         if (!DOWNLOAD_ACTIVE.compareAndSet(false, true)) {
             notifyListener(listener, () -> listener.onError(activity.getString(R.string.update_check_in_progress)));
             return;
@@ -266,7 +331,7 @@ public class GithubReleaseUpdater {
         File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         File apkFile = new File(downloadsDir, fileName);
         if (isValidApk(apkFile)) {
-            installFromCache(apkFile, listener);
+            installFromCache(apkFile, expectedPackage, listener);
             return;
         }
         if (apkFile.exists()) apkFile.delete();
@@ -283,10 +348,11 @@ public class GithubReleaseUpdater {
         }
         downloadId = dm.enqueue(request);
         long id = downloadId;
-        new Thread(() -> pollDownload(dm, id, listener, apkFile)).start();
+        new Thread(() -> pollDownload(dm, id, listener, apkFile, expectedPackage)).start();
     }
 
-    private void pollDownload(DownloadManager dm, long id, DownloadListener listener, File apkFile) {
+    private void pollDownload(DownloadManager dm, long id, DownloadListener listener, File apkFile,
+                              String expectedPackage) {
         while (true) {
             try {
                 Thread.sleep(PROGRESS_INTERVAL_MS);
@@ -321,6 +387,12 @@ public class GithubReleaseUpdater {
             if (currentStatus == DownloadManager.STATUS_SUCCESSFUL) {
                 downloadId = -1L;
                 DOWNLOAD_ACTIVE.set(false);
+                String verificationError = verifyDownloadedApk(apkFile, expectedPackage);
+                if (verificationError != null) {
+                    apkFile.delete();
+                    notifyListener(listener, () -> listener.onError(verificationError));
+                    return;
+                }
                 if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
                 try {
                     installApk(apkFile, true);
@@ -340,8 +412,14 @@ public class GithubReleaseUpdater {
         }
     }
 
-    private void installFromCache(File apkFile, DownloadListener listener) {
+    private void installFromCache(File apkFile, String expectedPackage, DownloadListener listener) {
         DOWNLOAD_ACTIVE.set(false);
+        String verificationError = verifyDownloadedApk(apkFile, expectedPackage);
+        if (verificationError != null) {
+            apkFile.delete();
+            notifyListener(listener, () -> listener.onError(verificationError));
+            return;
+        }
         if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
         try {
             installApk(apkFile, true);
@@ -351,6 +429,48 @@ public class GithubReleaseUpdater {
                 Toast.makeText(activity, activity.getString(R.string.install_failed, installError.getMessage()), Toast.LENGTH_LONG).show();
             });
         }
+    }
+
+    private String verifyDownloadedApk(File apkFile, String expectedPackage) {
+        PackageManager manager = activity.getPackageManager();
+        String target = expectedPackage == null ? activity.getPackageName() : expectedPackage;
+        PackageInfo archive = manager.getPackageArchiveInfo(apkFile.getAbsolutePath(),
+                PackageManager.GET_SIGNING_CERTIFICATES);
+        if (archive == null || !target.equals(archive.packageName)) {
+            return activity.getString(R.string.update_apk_verification_failed);
+        }
+        try {
+            PackageInfo installed = manager.getPackageInfo(activity.getPackageName(),
+                    PackageManager.GET_SIGNING_CERTIFICATES);
+            Set<String> archiveSigners = signerDigests(archive.signingInfo);
+            Set<String> installedSigners = signerDigests(installed.signingInfo);
+            if (archiveSigners.isEmpty() || installedSigners.isEmpty()
+                    || !archiveSigners.equals(installedSigners)) {
+                return activity.getString(R.string.update_apk_verification_failed);
+            }
+        } catch (PackageManager.NameNotFoundException | RuntimeException error) {
+            return activity.getString(R.string.update_apk_verification_failed);
+        }
+        return null;
+    }
+
+    private static Set<String> signerDigests(SigningInfo info) {
+        Set<String> result = new HashSet<>();
+        if (info == null) return result;
+        android.content.pm.Signature[] signatures = info.getApkContentsSigners();
+        if (signatures == null) return result;
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (android.content.pm.Signature signature : signatures) {
+                if (signature == null) continue;
+                StringBuilder value = new StringBuilder();
+                for (byte part : digest.digest(signature.toByteArray())) value.append(String.format("%02x", part));
+                result.add(value.toString());
+            }
+        } catch (Exception error) {
+            return new HashSet<>();
+        }
+        return result;
     }
 
     private static boolean isValidApk(File file) {

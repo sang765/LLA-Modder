@@ -81,22 +81,33 @@ class UpdateDetailsActivity : ComponentActivity() {
 
     companion object {
         private const val OWNER = "sang765"
-        private const val REPO = "LeviDroid-Modder"
+        private const val REPO = "LLA-Modder"
         private const val EXTRA_ASK_DIALOG = "ask_dialog"
         private const val EXTRA_RELEASE_TITLE = "release_title"
         private const val EXTRA_NOTES = "notes"
         private const val EXTRA_URL = "url"
         private const val EXTRA_APK_SIZE = "apk_size"
+        private const val EXTRA_EXPECTED_PACKAGE = "expected_package"
+        private const val EXTRA_AUTO_DOWNLOAD = "auto_download"
 
         @JvmStatic
         fun start(context: Context, releaseTitle: String, releaseNotes: String,
                   downloadUrl: String, apkSize: Long, showAskDialog: Boolean) {
+            start(context, releaseTitle, releaseNotes, downloadUrl, apkSize, showAskDialog, null, false)
+        }
+
+        @JvmStatic
+        fun start(context: Context, releaseTitle: String, releaseNotes: String,
+                  downloadUrl: String, apkSize: Long, showAskDialog: Boolean,
+                  expectedPackage: String?, autoDownload: Boolean) {
             val intent = Intent(context, UpdateDetailsActivity::class.java)
                 .putExtra(EXTRA_ASK_DIALOG, showAskDialog)
                 .putExtra(EXTRA_RELEASE_TITLE, releaseTitle)
                 .putExtra(EXTRA_NOTES, releaseNotes)
                 .putExtra(EXTRA_URL, downloadUrl)
                 .putExtra(EXTRA_APK_SIZE, apkSize)
+                .putExtra(EXTRA_EXPECTED_PACKAGE, expectedPackage)
+                .putExtra(EXTRA_AUTO_DOWNLOAD, autoDownload)
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }
@@ -111,6 +122,7 @@ class UpdateDetailsActivity : ComponentActivity() {
     private var apkUrl = ""
     private var apkSize = -1L
     private var releaseTitle = ""
+    private var expectedPackage: String? = null
     private var originalNotes = ""
     private var translatedNotes: String? = null
     private val showDetails = mutableStateOf(false)
@@ -138,9 +150,13 @@ class UpdateDetailsActivity : ComponentActivity() {
         apkUrl = extras?.getString(EXTRA_URL).orEmpty()
         apkSize = extras?.getLong(EXTRA_APK_SIZE, -1L) ?: -1L
         releaseTitle = extras?.getString(EXTRA_RELEASE_TITLE).orEmpty()
+        expectedPackage = extras?.getString(EXTRA_EXPECTED_PACKAGE)
         val askDialog = extras?.getBoolean(EXTRA_ASK_DIALOG, false) ?: false
         showDetails.value = !askDialog
         setContent { UpdateRoot(releaseTitle) }
+        if (savedInstanceState == null && extras?.getBoolean(EXTRA_AUTO_DOWNLOAD, false) == true) {
+            window.decorView.post { startDownload() }
+        }
     }
 
     override fun onDestroy() {
@@ -167,7 +183,7 @@ class UpdateDetailsActivity : ComponentActivity() {
         downloading.value = true
         downloaded.longValue = 0L
         totalBytes.longValue = -1L
-        updater.downloadAndInstall(apkUrl, releaseTitle, object : GithubReleaseUpdater.DownloadListener {
+        updater.downloadAndInstall(apkUrl, releaseTitle, expectedPackage, object : GithubReleaseUpdater.DownloadListener {
             override fun onProgress(progress: Long, total: Long) {
                 downloaded.longValue = progress
                 totalBytes.longValue = total
