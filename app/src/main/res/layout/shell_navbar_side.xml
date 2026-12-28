@@ -36,7 +36,7 @@
             android:layout_height="26dp"
             android:layout_marginTop="8dp"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_leaf_logo" />
+            android:src="@drawable/ic_llam_logo" />
 
         <View
             android:layout_width="match_parent"

@@ -82,7 +82,7 @@ public final class VersionCatalog {
                 .url(DATA_URL)
                 .header("Accept", "application/json")
                 .header("Cache-Control", "no-cache")
-                .header("User-Agent", "LeviLauncher")
+                .header("User-Agent", "LLAM")
                 .build();
         Call call = HTTP.newCall(request);
         activeCall = call;

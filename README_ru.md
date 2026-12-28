@@ -1,8 +1,8 @@
 <div align="center">
 
-![LeviLauncher Modder Logo](https://avatars.githubusercontent.com/u/78095377?s=200&v=4)
+![LLAM Logo](docs/llam-logo.svg)
 
-# LeviLauncher for Android (Modder ver.)
+# LLAM
 
 🇺🇸 [English](README.md) | 🇻🇳 [Tiếng Việt (Vietnamese)](README_vi.md) | 🇯🇵 [日本語 (Japanese)](README_jp.md) | **🇷🇺 Русский (Russian)** | 🇨🇳 [中文 (Chinese)](README_zh.md)
 
@@ -10,11 +10,11 @@
 
 **Лёгкий Android-лаунчер для Minecraft: Bedrock Edition**
 
-[![GitHub Release](https://img.shields.io/github/v/release/sang765/LeviDroid-Modder?style=flat-square&color=blue)](https://github.com/sang765/LeviDroid-Modder/releases)
-[![License: Apache 2.0](https://img.shields.io/github/license/sang765/LeviDroid-Modder)](https://github.com/sang765/LeviDroid-Modder/blob/main/LICENSE)
-[![Issues](https://img.shields.io/github/issues/sang765/LeviDroid-Modder?style=flat-square&color=red)](https://github.com/sang765/LeviDroid-Modder/issues)
-[![Stars](https://img.shields.io/github/stars/sang765/LeviDroid-Modder?style=flat-square&color=yellow)](https://github.com/sang765/LeviDroid-Modder)
-[![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/sang765/LLA-Modder?style=flat-square&color=blue)](https://github.com/sang765/LLA-Modder/releases)
+[![License: Apache 2.0](https://img.shields.io/github/license/sang765/LLA-Modder)](https://github.com/sang765/LLA-Modder/blob/main/LICENSE)
+[![Issues](https://img.shields.io/github/issues/sang765/LLA-Modder?style=flat-square&color=red)](https://github.com/sang765/LLA-Modder/issues)
+[![Stars](https://img.shields.io/github/stars/sang765/LLA-Modder?style=flat-square&color=yellow)](https://github.com/sang765/LLA-Modder)
+[![Downloads](https://img.shields.io/github/downloads/sang765/LLA-Modder/total.svg)](https://github.com/sang765/LLA-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
 </div>
@@ -53,11 +53,11 @@ https://github.com/user-attachments/assets/f69146c1-725c-46e7-9983-0768f6841910
 
 ## Введение
 
-LeviLauncher Modder — это лёгкий open-source Android-лаунчер, созданный специально для легитимных игроков в Minecraft: Bedrock Edition (MCBE). Он предоставляет гибкую и удобную альтернативу стандартной установке из Google Play, позволяя управлять несколькими версиями игры и расширять функциональность с помощью внешних модулей.
+LLAM — это лёгкий open-source Android-лаунчер, созданный специально для легитимных игроков в Minecraft: Bedrock Edition (MCBE). Он предоставляет гибкую и удобную альтернативу стандартной установке из Google Play, позволяя управлять несколькими версиями игры и расширять функциональность с помощью внешних модулей.
 
-LeviLauncher Modder — независимый форк оригинального проекта [LeviLauncher](https://github.com/LiteLDev/LeviLauncher-Android) от [команды LeviMC](https://github.com/LiteLDev), который поддерживается [sang765](https://github.com/sang765) в этом репозитории.
+LLAM — независимый форк оригинального проекта [LeviLauncher](https://github.com/LiteLDev/LeviLauncher-Android) от [команды LeviMC](https://github.com/LiteLDev), который поддерживается [sang765](https://github.com/sang765) в этом репозитории.
 
-LeviLauncher Modder позволяет импортировать ваш официальный Minecraft APK и запускать его напрямую без системной установки. Лаунчер поддерживает загрузку внешних нативных модулей для улучшения геймплея, обеспечивает надёжное управление несколькими версиями с полной изоляцией между установками и включает встроенные инструменты для управления ресурспаками и мирами. Независимо от того, хотите ли вы разобраться в разных версиях игры, тестировать модификации или оптимизировать игровой процесс, LeviLauncher Modder предлагает нужную вам гибкость.
+LLAM позволяет импортировать ваш официальный Minecraft APK и запускать его напрямую без системной установки. Лаунчер поддерживает загрузку внешних нативных модулей для улучшения геймплея, обеспечивает надёжное управление несколькими версиями с полной изоляцией между установками и включает встроенные инструменты для управления ресурспаками и мирами. Независимо от того, хотите ли вы разобраться в разных версиях игры, тестировать модификации или оптимизировать игровой процесс, LLAM предлагает нужную вам гибкость.
 
 ---
 
@@ -81,7 +81,7 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 - **Копируемые логи сбоев** – Диалог падения игры содержит кнопку, копирующую полный лог в буфер обмена, что упрощает отправку отчётов о проблемах.
 - **CurseForge по желанию** – Просмотр CurseForge автоматически скрывается в сборках, скомпилированных без API-ключа CurseForge, вместо того чтобы всегда присутствовать и падать с ошибками при запросах.
 - **Акцентный цвет из обоев** – В настройках цвета темы есть опция «Использовать цвет обоев», которая берёт акцентный цвет из ваших обоев. На Android 11 и ниже приложение запрашивает доступ к хранилищу, если обои не удалось прочитать.
-- **Ребрендинг интерфейса и упоминания** – Приложение называется «LeviLauncher Modder», а на экране «О приложении» размещена карточка с благодарностью [sang765](https://github.com/sang765).
+- **Ребрендинг интерфейса и упоминания** – Приложение называется «LLAM», а на экране «О приложении» размещена карточка с благодарностью [sang765](https://github.com/sang765).
 - **Альтернативные способы обновления** – В отличие от оригинальной версии, сборку Modder можно устанавливать также через Shizuku или root.
 - **Импорт и обновление модов с GitHub** – Диалог добавления мода импортирует файлы `.so`/`.levipack` из последнего релиза репозитория (принимает URL репозитория, `user/repo` или `user repo`), предупреждает, если мод предназначен для другой версии Minecraft, и запоминает источник, чтобы список модов мог отмечать более новые версии («Version 1.0 ⬆ 1.1») и устанавливать их в один тап.
 - **Интеграция с друзьями Xbox** – Вкладка запуска показывает карточку друзей с аватарами, подсветкой онлайна и статусом присутствия. Полный экран друзей поддерживает поиск, добавление/удаление, входящие и исходящие запросы с возможностью отмены, ссылки на профили и автоматическое обновление при запуске, смене аккаунта и завершении действия.
@@ -96,7 +96,7 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 ## Системные требования
 
-Перед установкой LeviLauncher Modder убедитесь, что ваше устройство соответствует следующим минимальным требованиям:
+Перед установкой LLAM убедитесь, что ваше устройство соответствует следующим минимальным требованиям:
 
 - **Операционная система:** Android 9.0 (API 28) или выше
 - **Архитектура устройства:** ARM64 (v8a) или ARM32 (v7a)
@@ -113,25 +113,25 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 ### Предварительные требования
 
-Прежде чем приступать к установке LeviLauncher Modder, убедитесь, что у вас есть собственная лицензионная копия Minecraft Bedrock Edition — либо уже установленная на устройстве (из любого легитимного источника), либо доступная в виде файла `.apk`/`.apks` для импорта в лаунчер.
+Прежде чем приступать к установке LLAM, убедитесь, что у вас есть собственная лицензионная копия Minecraft Bedrock Edition — либо уже установленная на устройстве (из любого легитимного источника), либо доступная в виде файла `.apk`/`.apks` для импорта в лаунчер.
 
 ### Шаги установки
 
-1. Перейдите на [страницу релизов](https://github.com/sang765/LeviDroid-Modder/releases) и скачайте последний релиз. Каждый релиз содержит три APK: `-arm64-v8a` для большинства современных устройств, `-armeabi-v7a` для старых 32-битных устройств и `-universal`, который объединяет оба — если вы не уверены, какой выбрать
+1. Перейдите на [страницу релизов](https://github.com/sang765/LLA-Modder/releases) и скачайте последний релиз. Каждый релиз содержит три APK: `-arm64-v8a` для большинства современных устройств, `-armeabi-v7a` для старых 32-битных устройств и `-universal`, который объединяет оба — если вы не уверены, какой выбрать
 2. Откройте настройки устройства и перейдите в раздел «Безопасность» или «Приложения»
 3. Включите «Неизвестные источники» или «Разрешить установку из неизвестных источников», чтобы разрешить установку APK
 4. Найдите скачанный файл APK в файловом менеджере и нажмите на него для установки
 5. Предоставьте необходимые разрешения, когда будет предложено во время установки
-6. После установки откройте LeviLauncher Modder из ящика приложений
+6. После установки откройте LLAM из ящика приложений
 
 > [!IMPORTANT]
-> LeviLauncher Modder, как и проект-апстрим LeviLauncher, требует легитимной лицензионной копии Minecraft Bedrock Edition. Не используйте этот лаунчер с пиратскими или неавторизованными версиями игры. Убедитесь, что ваша лицензия Minecraft действительна и правильно привязана к вашему аккаунту Microsoft.
+> LLAM, как и проект-апстрим LeviLauncher, требует легитимной лицензионной копии Minecraft Bedrock Edition. Не используйте этот лаунчер с пиратскими или неавторизованными версиями игры. Убедитесь, что ваша лицензия Minecraft действительна и правильно привязана к вашему аккаунту Microsoft.
 
 ---
 
 ## Настройка окружения разработки
 
-Если вы хотите собрать LeviLauncher Modder из исходного кода или внести вклад в разработку, выполните следующие шаги для настройки окружения:
+Если вы хотите собрать LLAM из исходного кода или внести вклад в разработку, выполните следующие шаги для настройки окружения:
 
 ### Предварительные требования
 
@@ -143,10 +143,10 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 ### Инструкция по настройке
 
-1. Клонируйте репозиторий LeviLauncher Modder:
+1. Клонируйте репозиторий LLAM:
 
    ```bash
-   git clone https://github.com/sang765/LeviDroid-Modder.git
+   git clone https://github.com/sang765/LLA-Modder.git
    ```
 
 2. Откройте каталог проекта в Android Studio
@@ -163,7 +163,7 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 > **Совет по сборке:** для ускорения сборки во время разработки используйте `Build > Make Project` для инкрементальной компиляции вместо полной пересборки.
 
-Корневой проект называется `levilauncher` в настройках Gradle, тогда как репозиторий — `LeviDroid-Modder`. Для сборки из командной строки:
+Корневой проект называется `levilauncher` в настройках Gradle, тогда как репозиторий — `LLA-Modder`. Для сборки из командной строки:
 
 ```bash
 ./gradlew assembleDebug
@@ -177,13 +177,13 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 [![Languages](https://hosted.weblate.org/widget/levidroid-modder/multi-grey.svg)](https://hosted.weblate.org/engage/levidroid-modder/)
 
-Помогите перевести LeviLauncher Modder на ваш язык на [Hosted Weblate](https://hosted.weblate.org/projects/levidroid-modder/). Английский — исходный язык; переводы ведутся отдельно для каждой локали (ресурсы `values-<lang>`) и поставляются со следующим релизом.
+Помогите перевести LLAM на ваш язык на [Hosted Weblate](https://hosted.weblate.org/projects/levidroid-modder/). Английский — исходный язык; переводы ведутся отдельно для каждой локали (ресурсы `values-<lang>`) и поставляются со следующим релизом.
 
 ---
 
 ## Рекомендации для контрибьюторов
 
-Мы приветствуем вклад сообщества в улучшение LeviLauncher Modder. Чтобы обеспечить качественную кодовую базу и плавное сотрудничество, придерживайтесь следующих рекомендаций:
+Мы приветствуем вклад сообщества в улучшение LLAM. Чтобы обеспечить качественную кодовую базу и плавное сотрудничество, придерживайтесь следующих рекомендаций:
 
 ### Качество кода
 
@@ -213,27 +213,27 @@ LeviLauncher Modder позволяет импортировать ваш офи�
 
 Следуйте нашему кодексу поведения, чтобы поддерживать уважительную и инклюзивную среду. Будьте конструктивны в отзывах, уважайте чужой труд и общайтесь профессионально со всеми контрибьюторами.
 
-**Перед отправкой:** выполните полный цикл сборки и протестируйте хотя бы на одном устройстве, чтобы минимизировать ошибки. Мы оперативно проверяем все вклады и ценим ваши усилия по улучшению LeviLauncher Modder.
+**Перед отправкой:** выполните полный цикл сборки и протестируйте хотя бы на одном устройстве, чтобы минимизировать ошибки. Мы оперативно проверяем все вклады и ценим ваши усилия по улучшению LLAM.
 
 ---
 
 ## Рекомендации по использованию
 
-LeviLauncher Modder предназначен для легитимных игроков в Minecraft Bedrock Edition. Пожалуйста, соблюдайте следующие рекомендации и условия использования:
+LLAM предназначен для легитимных игроков в Minecraft Bedrock Edition. Пожалуйста, соблюдайте следующие рекомендации и условия использования:
 
 ### Разрешённое использование
 
-- Модифицируйте LeviLauncher Modder для личной игры и тестирования новых функций
-- Создавайте обучающий контент (видео, уроки, статьи в блоге), демонстрирующий возможности LeviLauncher Modder
+- Модифицируйте LLAM для личной игры и тестирования новых функций
+- Создавайте обучающий контент (видео, уроки, статьи в блоге), демонстрирующий возможности LLAM
 - Делайте форк репозитория в учебных целях или для создания производных проектов при условии соблюдения лицензии Apache License 2.0
 - Делитесь своими изменёнными версиями с другими, если соблюдаете условия Apache License 2.0
 
 ### Запрещённое использование
 
-- Не выдавайте LeviLauncher Modder за своё, не упоминая оригинальный проект LeviLauncher и его авторов
-- Не используйте LeviLauncher Modder для нарушения пользовательских соглашений Mojang или Microsoft
+- Не выдавайте LLAM за своё, не упоминая оригинальный проект LeviLauncher и его авторов
+- Не используйте LLAM для нарушения пользовательских соглашений Mojang или Microsoft
 
-> **Отказ от ответственности:** Авторы и контрибьюторы LeviLauncher Modder не несут ответственности за блокировки, ущерб или проблемы, возникающие в результате использования этого программного обеспечения. Используйте его на свой риск и в соответствии с условиями обслуживания Minecraft.
+> **Отказ от ответственности:** Авторы и контрибьюторы LLAM не несут ответственности за блокировки, ущерб или проблемы, возникающие в результате использования этого программного обеспечения. Используйте его на свой риск и в соответствии с условиями обслуживания Minecraft.
 
 Полные правовые детали см. в файлах LICENSE и NOTICE в репозитории.
 
@@ -241,7 +241,7 @@ LeviLauncher Modder предназначен для легитимных игр�
 
 ## Благодарности и признательность
 
-LeviLauncher Modder не был бы возможен без вклада и поддержки многих талантливых людей и организаций:
+LLAM не был бы возможен без вклада и поддержки многих талантливых людей и организаций:
 
 ### Особая благодарность
 
@@ -257,13 +257,13 @@ LeviLauncher Modder не был бы возможен без вклада и п�
 
 **Мейнтейнер:** [sang765](https://github.com/sang765)
 
-**Репозиторий проекта:** [https://github.com/sang765/LeviDroid-Modder](https://github.com/sang765/LeviDroid-Modder)
+**Репозиторий проекта:** [https://github.com/sang765/LLA-Modder](https://github.com/sang765/LLA-Modder)
 
 **Оригинальный репозиторий:** [https://github.com/LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android)
 
 **Документация:** [levimc.org/LeviLauncher](https://levimc.org/LeviLauncher/?platform=android) · нативные моды: [levimc.org/LeviLamina](https://levimc.org/LeviLamina/developer_guides/android/)
 
-**Сообщить о проблемах:** [Страница issues на GitHub](https://github.com/sang765/LeviDroid-Modder/issues)
+**Сообщить о проблемах:** [Страница issues на GitHub](https://github.com/sang765/LLA-Modder/issues)
 
 **Поддержка и вопросы:** Пожалуйста, создайте issue в этом репозитории на GitHub
 
@@ -272,11 +272,11 @@ LeviLauncher Modder не был бы возможен без вклада и п�
 ## История звёзд
 
 <div align="center">
-<a href="https://star-history.com/#sang765/LeviDroid-Modder&Date">
+<a href="https://star-history.com/#sang765/LLA-Modder&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sang765/LeviDroid-Modder&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sang765/LeviDroid-Modder&type=Date" />
-    <img alt="График истории звёзд" src="https://api.star-history.com/svg?repos=sang765/LeviDroid-Modder&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sang765/LLA-Modder&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sang765/LLA-Modder&type=Date" />
+    <img alt="График истории звёзд" src="https://api.star-history.com/svg?repos=sang765/LLA-Modder&type=Date" />
   </picture>
 </a>
 </div>
@@ -286,8 +286,8 @@ LeviLauncher Modder не был бы возможен без вклада и п�
 ## Контрибьюторы
 
 <div align="center">
-<a href="https://github.com/sang765/LeviDroid-Modder/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=sang765/LeviDroid-Modder" alt="Контрибьюторы" />
+<a href="https://github.com/sang765/LLA-Modder/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=sang765/LLA-Modder" alt="Контрибьюторы" />
 </a>
 </div>
 
@@ -295,11 +295,11 @@ LeviLauncher Modder не был бы возможен без вклада и п�
 
 <div align="center">
 
-[![GitHub Release](https://img.shields.io/github/v/release/sang765/LeviDroid-Modder?style=flat-square&color=blue)](https://github.com/sang765/LeviDroid-Modder/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/sang765/LLA-Modder?style=flat-square&color=blue)](https://github.com/sang765/LLA-Modder/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Issues](https://img.shields.io/github/issues/sang765/LeviDroid-Modder?style=flat-square&color=red)](https://github.com/sang765/LeviDroid-Modder/issues)
-[![Stars](https://img.shields.io/github/stars/sang765/LeviDroid-Modder?style=flat-square&color=yellow)](https://github.com/sang765/LeviDroid-Modder)
-[![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
+[![Issues](https://img.shields.io/github/issues/sang765/LLA-Modder?style=flat-square&color=red)](https://github.com/sang765/LLA-Modder/issues)
+[![Stars](https://img.shields.io/github/stars/sang765/LLA-Modder?style=flat-square&color=yellow)](https://github.com/sang765/LLA-Modder)
+[![Downloads](https://img.shields.io/github/downloads/sang765/LLA-Modder/total.svg)](https://github.com/sang765/LLA-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
 **Сделано с ❤️ [sang765](https://github.com/sang765)**

@@ -128,6 +128,10 @@ public class XalExporter {
         }
     }
 
+    public static void clearXalCache(Context ctx) {
+        clearXalData(ctx);
+    }
+
     public static void removeAccountData(Context ctx, String userId) {
         if (userId == null || userId.isEmpty()) return;
         File userDir = new File(ctx.getApplicationContext().getFilesDir(), "xal/" + encodeUserId(userId));

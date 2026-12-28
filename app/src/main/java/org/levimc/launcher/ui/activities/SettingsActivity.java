@@ -37,6 +37,7 @@ import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -46,26 +47,32 @@ import androidx.core.content.FileProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.gson.JsonObject;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.ai.AiCrashAnalyzer;
 import org.levimc.launcher.core.ai.AiProviderCatalog;
+import org.levimc.launcher.core.backup.LauncherBackupException;
+import org.levimc.launcher.core.backup.LauncherBackupReader;
+import org.levimc.launcher.core.backup.LauncherBackupRestorer;
 import org.levimc.launcher.core.crash.CrashReporter;
 import org.levimc.launcher.core.discord.DiscordRpcManager;
 import org.levimc.launcher.core.logging.AppLevelLogSink;
 import org.levimc.launcher.core.minecraft.MinecraftActivityState;
+import org.levimc.launcher.core.minecraft.MinecraftProcessRestarter;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
+import org.levimc.launcher.ui.dialogs.LauncherDialogBuilder;
+import org.levimc.launcher.ui.dialogs.LauncherDialogs;
 import org.levimc.launcher.ui.dialogs.LogcatOverlayManager;
 import org.levimc.launcher.ui.dialogs.SimpleTextWatcher;
 import org.levimc.launcher.ui.packages.SettingsCard;
 import org.levimc.launcher.ui.widget.SegmentedControl;
 import org.levimc.launcher.ui.widget.SettingsNavigationView;
 import org.levimc.launcher.ui.widget.UiKit;
-import org.levimc.launcher.util.BrandMigrationChecker;
 import org.levimc.launcher.util.GithubReleaseUpdater;
 import org.levimc.launcher.util.LanguageManager;
 import org.levimc.launcher.util.LauncherBackgroundController;
@@ -78,6 +85,7 @@ import org.levimc.launcher.util.ThemePalette;
 import org.levimc.launcher.util.UiSettings;
 
 import java.io.File;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
 import java.time.LocalDate;
@@ -88,6 +96,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public class SettingsActivity extends BaseActivity {
@@ -120,6 +130,7 @@ public class SettingsActivity extends BaseActivity {
     private PermissionsHandler permissionsHandler;
     private ActivityResultLauncher<Intent> permissionResultLauncher;
     private ActivityResultLauncher<Intent> bgImagePickerLauncher;
+    private ActivityResultLauncher<String[]> importBackupLauncher;
     private ActivityResultLauncher<String> wallpaperColorPermissionLauncher;
     private int updateButtonTapCount = 0;
     private long lastUpdateButtonTapTime = 0;
@@ -161,6 +172,8 @@ public class SettingsActivity extends BaseActivity {
     private TextView preloaderSigsLastUpdateText;
     private MaterialButton preloaderSigsUpdateButton;
     private SettingsCard pkgSettingsSection;
+    private ExecutorService backupImportExecutor;
+    private boolean backupImportRunning;
 
     private Button discordAccountButton;
     private LinearLayout discordRpcWarning;
@@ -225,6 +238,13 @@ public class SettingsActivity extends BaseActivity {
                         Uri uri = result.getData().getData();
                         if (uri != null) importSingleImage(uri);
                     }
+                }
+        );
+        backupImportExecutor = Executors.newSingleThreadExecutor();
+        importBackupLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri != null) promptImportPassword(uri);
                 }
         );
         wallpaperColorPermissionLauncher = registerForActivityResult(
@@ -1613,6 +1633,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         DiscordRpcManager.getInstance().removeStateListener(discordStateListener);
+        if (backupImportExecutor != null) backupImportExecutor.shutdownNow();
         if (pkgSettingsSection != null) {
             pkgSettingsSection.onDestroy();
             pkgSettingsSection = null;
@@ -1760,10 +1781,153 @@ public class SettingsActivity extends BaseActivity {
 
     private void setupAboutSection() {
         findViewById(R.id.settings_btn_github).setOnClickListener(v ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/LiteLDev/LeviLauncher-Android"))));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sang765/LLA-Modder"))));
 
         findViewById(R.id.settings_btn_discord).setOnClickListener(v ->
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/jsnzw4ueAt"))));
+
+        View importRow = findViewById(R.id.settings_row_import_backup);
+        importRow.setTag(ROW_TAG);
+        importRow.setOnClickListener(v -> {
+            if (!backupImportRunning) importBackupLauncher.launch(new String[]{"*/*"});
+        });
+    }
+
+    private void promptImportPassword(Uri uri) {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(LauncherDialogs.dp(this, 22), LauncherDialogs.dp(this, 8),
+                LauncherDialogs.dp(this, 22), 0);
+        EditText passwordInput = new EditText(this);
+        passwordInput.setHint(R.string.import_backup_password_message);
+        passwordInput.setSingleLine(true);
+        passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        LauncherDialogs.styleContent(passwordInput);
+        content.addView(passwordInput, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        AlertDialog dialog = new LauncherDialogBuilder(this)
+                .setTitle(R.string.import_backup_password_title)
+                .setMessage(R.string.import_backup_password_message)
+                .setView(content)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.import_backup_confirm, null)
+                .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String password = passwordInput.getText().toString();
+            if (password.isEmpty()) {
+                passwordInput.setError(getString(R.string.import_backup_password_missing));
+                return;
+            }
+            passwordInput.setText("");
+            dialog.dismiss();
+            readBackup(uri, password);
+        });
+    }
+
+    private void readBackup(Uri uri, String password) {
+        if (backupImportRunning) return;
+        backupImportRunning = true;
+        Toast.makeText(this, R.string.import_backup_reading, Toast.LENGTH_SHORT).show();
+        backupImportExecutor.execute(() -> {
+            JsonObject payload = null;
+            Exception failure = null;
+            try (InputStream input = getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new java.io.IOException("No input stream");
+                payload = LauncherBackupReader.read(input, password);
+            } catch (Exception error) {
+                failure = error;
+            }
+            final JsonObject result = payload;
+            final Exception error = failure;
+            runOnUiThread(() -> {
+                backupImportRunning = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (error != null) {
+                    Toast.makeText(this, backupImportError(error), Toast.LENGTH_LONG).show();
+                } else {
+                    showImportPreview(result);
+                }
+            });
+        });
+    }
+
+    private void showImportPreview(JsonObject payload) {
+        String version = LauncherBackupReader.sourceVersion(payload);
+        String created = LauncherBackupReader.createdAt(payload);
+        String message = getString(R.string.import_backup_preview_message,
+                version.isEmpty() ? "LeviLauncher Modder" : version, created,
+                LauncherBackupReader.settingCount(payload), LauncherBackupReader.accountCount(payload));
+        new CustomAlertDialog(this)
+                .setTitleText(getString(R.string.import_backup_preview_title))
+                .setMessage(message)
+                .setBlurBackground(true)
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.import_backup_confirm), v -> applyBackup(payload))
+                .show();
+    }
+
+    private void applyBackup(JsonObject payload) {
+        if (backupImportRunning) return;
+        backupImportRunning = true;
+        Toast.makeText(this, R.string.import_backup_applying, Toast.LENGTH_SHORT).show();
+        backupImportExecutor.execute(() -> {
+            Exception failure = null;
+            try {
+                LauncherBackupRestorer.restore(this, payload);
+            } catch (Exception error) {
+                failure = error;
+            }
+            final Exception error = failure;
+            runOnUiThread(() -> {
+                backupImportRunning = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (error != null) {
+                    Toast.makeText(this, backupImportError(error), Toast.LENGTH_LONG).show();
+                } else {
+                    showImportSuccess();
+                }
+            });
+        });
+    }
+
+    private void showImportSuccess() {
+        new CustomAlertDialog(this)
+                .setTitleText(getString(R.string.import_backup_success_title))
+                .setMessage(getString(R.string.import_backup_success_message))
+                .setBlurBackground(true)
+                .setNegativeButton(getString(R.string.import_backup_later), null)
+                .setPositiveButton(getString(R.string.import_backup_restart_now), v ->
+                        MinecraftProcessRestarter.INSTANCE.restartLauncherAfterMinecraftExit(this))
+                .show();
+    }
+
+    private String backupImportError(Exception error) {
+        String reason;
+        if (error instanceof LauncherBackupException) {
+            LauncherBackupException.Reason detail = ((LauncherBackupException) error).reason();
+            switch (detail) {
+                case WRONG_PASSWORD:
+                    reason = getString(R.string.backup_error_wrong_password);
+                    break;
+                case UNSUPPORTED_VERSION:
+                    reason = getString(R.string.backup_error_unsupported);
+                    break;
+                case TOO_LARGE:
+                    reason = getString(R.string.backup_error_too_large);
+                    break;
+                case INVALID_FORMAT:
+                    reason = getString(R.string.backup_error_invalid);
+                    break;
+                default:
+                    reason = getString(R.string.backup_error_io);
+            }
+        } else if (error instanceof java.io.IOException) {
+            reason = getString(R.string.backup_error_io);
+        } else {
+            reason = error.getMessage() == null ? getString(R.string.backup_error_invalid) : error.getMessage();
+        }
+        return getString(R.string.import_backup_failed, reason);
     }
 
     private void handleUpdateButtonClick() {
@@ -1780,7 +1944,7 @@ public class SettingsActivity extends BaseActivity {
             updateButtonTapCount = 0;
             triggerEasterEgg();
         } else {
-            BrandMigrationChecker.checkManually(this);
+            new GithubReleaseUpdater(this, "sang765", "LLA-Modder", permissionResultLauncher).checkUpdate();
         }
     }
 

@@ -15,10 +15,10 @@ import java.util.List;
 public class GithubReleaseUpdaterTest {
     private static JsonArray releases() {
         return JsonParser.parseString("["
-                + "{\"tag_name\":\"v1.3.0-beta.1\",\"prerelease\":true,\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/b.apk\"}]},"
+                + "{\"tag_name\":\"v1.3.0-beta.1\",\"prerelease\":true,\"assets\":[{\"name\":\"LLAM-v1.3.0-beta.1-universal-release.apk\",\"browser_download_url\":\"https://github.com/x/b.apk\"}]},"
                 + "{\"tag_name\":\"v1.2.1\",\"prerelease\":false,\"assets\":[{\"name\":\"notes.txt\",\"browser_download_url\":\"https://github.com/x/n\"}]},"
-                + "{\"tag_name\":\"v1.2.0\",\"name\":\"LeviLauncher v1.2.0\",\"body\":\"Release notes body\",\"prerelease\":false,"
-                + "\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\",\"size\":12345}]}"
+                + "{\"tag_name\":\"v1.2.0\",\"name\":\"LLAM v1.2.0\",\"body\":\"Release notes body\",\"prerelease\":false,"
+                + "\"assets\":[{\"name\":\"LLAM-v1.2.0-arm64-v8a-release.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\",\"size\":12345}]}"
                 + "]").getAsJsonArray();
     }
 
@@ -26,7 +26,7 @@ public class GithubReleaseUpdaterTest {
     public void selectsTheNewestReleaseWithAnApkAndPrereleasesOnlyForBeta() {
         GithubReleaseUpdater.Release release = GithubReleaseUpdater.select(releases(), "1.1.0", false);
         assertEquals("v1.2.0", release.version);
-        assertEquals("LeviLauncher v1.2.0", release.title);
+        assertEquals("LLAM v1.2.0", release.title);
         assertEquals("Release notes body", release.notes);
         assertEquals("https://github.com/x/a.apk", release.apkUrl);
         assertEquals(12345L, release.apkSize);
@@ -54,7 +54,7 @@ public class GithubReleaseUpdaterTest {
     public void fallsBackToTagEmptyNotesAndMinusOneSize() {
         JsonArray releases = JsonParser.parseString("["
                 + "{\"tag_name\":\"v2.0.0\",\"prerelease\":false,"
-                + "\"assets\":[{\"name\":\"a.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\"}]}"
+                + "\"assets\":[{\"name\":\"LLAM-v2.0.0-universal-release.apk\",\"browser_download_url\":\"https://github.com/x/a.apk\"}]}"
                 + "]").getAsJsonArray();
         GithubReleaseUpdater.Release release = GithubReleaseUpdater.select(releases, "1.0.0", false);
         assertEquals("v2.0.0", release.title);

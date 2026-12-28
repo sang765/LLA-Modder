@@ -15,9 +15,17 @@ cannot update the old package in place and cannot read its private data.
    non-prerelease LLAM release with a `LLAM-*.apk` asset. Old-brand releases
    moved by the repository rename do not trigger it.
 
+The first LLAM APK must be signed with the same release certificate as the
+final old-brand app. The old app verifies both the expected package
+(`io.github.sang765.llam`) and the signer before installing a downloaded APK.
+
 Installing LLAM does not uninstall or modify LeviLauncher Modder. Users should
 keep the old app until they have imported the backup into LLAM and verified
 their launcher and Xbox account state.
+
+The import entry is **Settings → About → Import backup** in LLAM. It asks for
+the export password, previews the backup, and replaces the allowlisted
+launcher settings and saved Xbox accounts after confirmation.
 
 ## Backup scope
 
@@ -31,6 +39,12 @@ The `.llambackup` file contains:
 It does not contain Minecraft versions, worlds, resource packs, mods, APKs,
 Discord credentials, Android permissions, installer method, storage paths or
 caches. Game content needs the existing instance backup flow.
+
+Each imported game version lives under the old package's private external
+storage, which LLAM cannot read directly. Before removing LeviLauncher Modder,
+back up each needed instance from the old app (its backups are saved under
+`Download/LeviLauncher Modder/Backups`), then import those instance archives in
+LLAM. LLAM's own instance backups use `Download/LLAM/Backups`.
 
 ## File format
 

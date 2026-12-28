@@ -25,7 +25,7 @@ from validate_release_content import validate_changelog  # noqa: E402
 CHANGELOG = ROOT / "resources" / "launcher" / "changelog.json"
 NOTES = ROOT / "RELEASE_NOTES.md"
 MODEL = os.environ.get("RELEASE_NOTES_MODEL", "beam")
-REPO = os.environ.get("GITHUB_REPOSITORY", "sang765/LeviDroid-Modder")
+REPO = os.environ.get("GITHUB_REPOSITORY", "sang765/LLA-Modder")
 
 
 def git(*args):

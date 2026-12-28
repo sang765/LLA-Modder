@@ -6,13 +6,16 @@ anything.
 
 ## What this repo is
 
-LeviLauncher Modder (`sang765/LeviDroid-Modder`, Gradle root project
+LLAM (`sang765/LLA-Modder`, Gradle root project
 `levilauncher`) — an Android launcher for licensed Minecraft: Bedrock Edition
 players: import a game APK and run it without installing, load native `.so`
 mods, manage versions / worlds / resource packs, Xbox friends, Discord RPC.
 
 It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android):
 
+- Android application ID: `io.github.sang765.llam`. The Gradle namespace and
+  Java/Kotlin packages remain `org.levimc.launcher` so JNI and layout contracts
+  stay stable.
 - Remotes: `origin` = this fork, `upstream` = LiteLDev. Upstream is merged
   selectively ("strategy ours"); never push to `upstream`.
 - Default branch: `dev`. Work happens on `fix/*` / `feat/*` branches. Releases
@@ -42,7 +45,7 @@ It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/
 - Clone with submodules:
 
 ```bash
-git clone --recursive https://github.com/sang765/LeviDroid-Modder.git
+git clone --recursive https://github.com/sang765/LLA-Modder.git
 # existing checkout: git submodule update --init --recursive
 ```
 

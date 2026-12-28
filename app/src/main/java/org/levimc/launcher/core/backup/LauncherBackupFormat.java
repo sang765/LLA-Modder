@@ -7,6 +7,7 @@ public final class LauncherBackupFormat {
     public static final String REBRAND_SOURCE_PACKAGE = "org.levimc.launcher";
     public static final int MAX_FILE_BYTES = 12 * 1024 * 1024;
     public static final int MAX_TOTAL_FILE_BYTES = 24 * 1024 * 1024;
+    public static final int MAX_BACKUP_FILE_BYTES = 48 * 1024 * 1024;
 
     private LauncherBackupFormat() {
     }

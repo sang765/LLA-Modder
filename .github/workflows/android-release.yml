@@ -57,7 +57,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
                   "android_client_info": {
-                    "package_name": "org.levimc.launcher"
+                    "package_name": "io.github.sang765.llam"
                   }
                 },
                 "oauth_client": [],
@@ -119,17 +119,23 @@ jobs:
       - name: Build Debug, Beta and Unsigned Release APKs
         run: ./gradlew assembleDebug assembleBeta assembleRelease
 
+      - name: Verify LLAM application ID
+        run: |
+          set -euo pipefail
+          app_package=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump packagename app/build/outputs/apk/release/app-universal-release-unsigned.apk)
+          test "$app_package" = "io.github.sang765.llam"
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-debug-apk
+          name: LLAM-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Upload R8 mappings
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-r8-mappings-${{ github.sha }}
+          name: LLAM-r8-mappings-${{ github.sha }}
           path: |
             app/build/outputs/mapping/debug/
             app/build/outputs/mapping/beta/
@@ -139,13 +145,13 @@ jobs:
       - name: Upload Unsigned Release APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-release-unsigned-apk
+          name: LLAM-release-unsigned-apk
           path: app/build/outputs/apk/release/*-unsigned.apk
 
       - name: Upload Beta APK
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-beta-apk
+          name: LLAM-beta-apk
           path: app/build/outputs/apk/beta/*.apk
 
       - name: Sign Release APKs
@@ -163,7 +169,7 @@ jobs:
 
           for ABI in universal arm64-v8a armeabi-v7a; do
             SRC="app/build/outputs/apk/release/app-${ABI}-release-unsigned.apk"
-            DST="LeviLauncher-Modder-${TAG}-${ABI}-release.apk"
+            DST="LLAM-${TAG}-${ABI}-release.apk"
             cp "$SRC" "$DST"
             "$BT/zipalign" -f -p 4 "$DST" "$DST.aligned"
             mv "$DST.aligned" "$DST"
@@ -180,17 +186,17 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v7
         with:
-          name: LeviLauncher-Modder-${{ github.ref_name }}-release-apks
-          path: LeviLauncher-Modder-${{ github.ref_name }}-*-release.apk
+          name: LLAM-${{ github.ref_name }}-release-apks
+          path: LLAM-${{ github.ref_name }}-*-release.apk
 
       - name: Release APK to GitHub Releases
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            LeviLauncher-Modder-${{ github.ref_name }}-universal-release.apk
-            LeviLauncher-Modder-${{ github.ref_name }}-arm64-v8a-release.apk
-            LeviLauncher-Modder-${{ github.ref_name }}-armeabi-v7a-release.apk
+            LLAM-${{ github.ref_name }}-universal-release.apk
+            LLAM-${{ github.ref_name }}-arm64-v8a-release.apk
+            LLAM-${{ github.ref_name }}-armeabi-v7a-release.apk
           body_path: RELEASE_NOTES.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -199,7 +205,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          RELEASE_URL: "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/LeviLauncher-Modder-${{ github.ref_name }}"
+          RELEASE_URL: "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/LLAM-${{ github.ref_name }}"
           TAG_NAME: ${{ github.ref_name }}
         run: |
           if [ -z "${DISCORD_WEBHOOK:-}" ]; then
@@ -207,8 +213,8 @@ jobs:
             exit 0
           fi
 
-          EMBED_TITLE="🚀 LeviLauncher Modder Update!"
-          EMBED_DESC="A new version of **LeviLauncher Modder** is ready."
+          EMBED_TITLE="🚀 LLAM Update!"
+          EMBED_DESC="A new version of **LLAM** is ready."
           EMBED_COLOR=5814783
           THUMB_URL='https://avatars.githubusercontent.com/u/78095377?s=200&v=4'
 

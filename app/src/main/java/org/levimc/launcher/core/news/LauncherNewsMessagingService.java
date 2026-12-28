@@ -22,8 +22,8 @@ public final class LauncherNewsMessagingService extends FirebaseMessagingService
             if (title == null) title = message.getNotification().getTitle();
             if (body == null) body = message.getNotification().getBody();
         }
-        if (title == null || title.trim().isEmpty()) title = "LeviLauncher Modder news";
-        if (body == null) body = "Open LeviLauncher Modder to read the latest news.";
+        if (title == null || title.trim().isEmpty()) title = "LLAM news";
+        if (body == null) body = "Open LLAM to read the latest news.";
 
         NewsState.recordPush(this, id, publishedAt);
         NewsRepository.refresh(this, null);
