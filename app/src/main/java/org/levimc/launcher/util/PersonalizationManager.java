@@ -1140,7 +1140,7 @@ public class PersonalizationManager {
 
     public static void applyAccentToLogo(ImageView view, int accent) {
         if (view == null || accent == 0) return;
-        Drawable drawable = ContextCompat.getDrawable(view.getContext(), R.drawable.ic_llam_mark);
+        Drawable drawable = ContextCompat.getDrawable(view.getContext(), R.drawable.ic_leaf_logo_mono);
         if (!(drawable instanceof BitmapDrawable)) return;
         view.setImageBitmap(tintWithAccent(((BitmapDrawable) drawable).getBitmap(), accent));
     }
