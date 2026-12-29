@@ -445,7 +445,7 @@ public class GithubReleaseUpdater {
         try {
             PackageInfo installed = manager.getPackageInfo(activity.getPackageName(),
                     PackageManager.GET_SIGNING_CERTIFICATES);
-            if (archive.longVersionCode < installed.longVersionCode) {
+            if (archive.versionCode < installed.versionCode) {
                 return activity.getString(R.string.update_apk_outdated);
             }
             Set<String> archiveSigners = signerDigests(archive.signingInfo);
