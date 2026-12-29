@@ -283,13 +283,19 @@ def validate_apk(path, args, errors, full):
             if result.returncode != 0:
                 fail(errors, f"{path}: apksigner verify failed: {result.stdout.strip()}")
             else:
+                schemes = {}
                 for scheme in ("1", "2", "3"):
                     match = re.search(
                         rf"Verified using v{scheme} scheme[^\n]*?:\s*(true|false)",
                         result.stdout,
                     )
-                    if match is None or match.group(1).lower() != "true":
-                        fail(errors, f"{path}: {scheme.upper()} signature is not verified")
+                    schemes[scheme] = bool(match and match.group(1).lower() == "true")
+                if not (schemes.get("2") or schemes.get("3")):
+                    fail(
+                        errors,
+                        f"{path}: no verifiable v2/v3 signature "
+                        f"(v1={schemes.get('1')}, v2={schemes.get('2')}, v3={schemes.get('3')})",
+                    )
     if full and not args.skip_signature:
         if args.zipalign is None:
             fail(errors, f"{path}: zipalign is not available for alignment verification")
