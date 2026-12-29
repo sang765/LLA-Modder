@@ -445,11 +445,14 @@ public class GithubReleaseUpdater {
         try {
             PackageInfo installed = manager.getPackageInfo(activity.getPackageName(),
                     PackageManager.GET_SIGNING_CERTIFICATES);
+            if (archive.longVersionCode < installed.longVersionCode) {
+                return activity.getString(R.string.update_apk_outdated);
+            }
             Set<String> archiveSigners = signerDigests(archive.signingInfo);
             Set<String> installedSigners = signerDigests(installed.signingInfo);
             if (archiveSigners.isEmpty() || installedSigners.isEmpty()
                     || !archiveSigners.equals(installedSigners)) {
-                return activity.getString(R.string.update_apk_verification_failed);
+                return activity.getString(R.string.update_apk_signature_mismatch);
             }
         } catch (PackageManager.NameNotFoundException | RuntimeException error) {
             return activity.getString(R.string.update_apk_verification_failed);
