@@ -124,6 +124,8 @@ Trước khi tiến hành cài đặt LLAM, hãy đảm bảo bạn đã có b�
 5. Cấp các quyền cần thiết khi được yêu cầu trong quá trình cài đặt
 6. Sau khi cài xong, mở LLAM từ ngăn kéo ứng dụng
 
+Nếu lỡ bị dừng ở thông báo "App not installed as package appears to be invalid" thì xem [hướng dẫn xử lý lỗi 32-bit](docs/installing-32-bit.md). Kiểm tra xem tải APK đã xong chưa, gỡ bản LLAM/LeviLauncher cũ hoặc bản có chữ ký khác cùng package (nhớ sao lưu dữ liệu), rồi dùng `adb install` để lấy lỗi chính xác.
+
 > [!IMPORTANT]  
 > LLAM — giống như dự án upstream LeviLauncher — yêu cầu một bản Minecraft Bedrock Edition chính chủ, có bản quyền. Đừng dùng launcher này với các phiên bản game lậu hoặc không được cấp phép. Hãy đảm bảo giấy phép Minecraft của bạn còn hiệu lực và đã liên kết đúng với tài khoản Microsoft.
 
