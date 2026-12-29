@@ -119,6 +119,71 @@ def apk_kind(path):
     return None
 
 
+def _axml_strings(data, chunk_start):
+    header_size = int.from_bytes(data[chunk_start + 2:chunk_start + 4], "little")
+    string_count = int.from_bytes(data[chunk_start + 8:chunk_start + 12], "little")
+    flags = int.from_bytes(data[chunk_start + 16:chunk_start + 20], "little")
+    strings_start = int.from_bytes(data[chunk_start + 20:chunk_start + 24], "little")
+    offsets = chunk_start + header_size
+    strings_data = chunk_start + strings_start
+    utf8 = bool(flags & 0x100)
+    strings = []
+    for index in range(string_count):
+        relative = int.from_bytes(
+            data[offsets + index * 4:offsets + index * 4 + 4], "little"
+        )
+        start = strings_data + relative
+        if utf8:
+            end = data.index(b"\x00", start)
+            strings.append(data[start:end].decode("utf-8", "replace"))
+        else:
+            length = int.from_bytes(data[start:start + 2], "little")
+            end = start + 2 + length * 2
+            raw = data[start + 2:end]
+            if raw.endswith(b"\x00\x00"):
+                raw = raw[:-2]
+            strings.append(raw.decode("utf-16-le", "replace"))
+    return strings
+
+
+def read_manifest_sdk(path):
+    with zipfile.ZipFile(path) as archive:
+        try:
+            data = archive.read("AndroidManifest.xml")
+        except KeyError:
+            return None, None
+    offset = 0
+    strings = None
+    min_sdk = None
+    target_sdk = None
+    while offset + 8 <= len(data):
+        chunk_type = int.from_bytes(data[offset:offset + 2], "little")
+        header_size = int.from_bytes(data[offset + 2:offset + 4], "little")
+        size = int.from_bytes(data[offset + 4:offset + 8], "little")
+        if size < 8 or offset + size > len(data):
+            break
+        if chunk_type == 0x0001:
+            strings = _axml_strings(data, offset)
+        elif chunk_type == 0x0102 and strings is not None:
+            attribute_size = int.from_bytes(data[offset + 26:offset + 28], "little")
+            attribute_count = int.from_bytes(data[offset + 28:offset + 32], "little") & 0xFFFF
+            attribute_base = offset + 36
+            for index in range(attribute_count):
+                attribute = attribute_base + index * attribute_size
+                attr_name = int.from_bytes(data[attribute + 4:attribute + 8], "little")
+                data0 = data[attribute + 15]
+                data1 = int.from_bytes(data[attribute + 16:attribute + 20], "little")
+                name = strings[attr_name] if attr_name < len(strings) else ""
+                if name in ("minSdkVersion", "targetSdkVersion"):
+                    value = data1 if data0 == 0x10 else None
+                    if name == "minSdkVersion":
+                        min_sdk = value
+                    else:
+                        target_sdk = value
+        offset += header_size if chunk_type == 0x0003 else size
+    return min_sdk, target_sdk
+
+
 def read_badging(path, aapt2):
     if aapt2 is None:
         return None, "aapt2 is not available"
@@ -134,25 +199,13 @@ def read_badging(path, aapt2):
     sdk = re.search(r"sdkVersion:'([^']+)'", text)
     target = re.search(r"targetSdkVersion:'([^']+)'", text)
     if sdk is None or target is None:
-        manifest_error = ""
-        for command in (
-            [aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", path],
-            [aapt2, "dump", "xmltree", path, "--file", "AndroidManifest.xml"],
-            [aapt2, "dump", "xmltree", path],
-        ):
-            manifest = run(command)
-            if manifest.returncode != 0:
-                manifest_error = manifest.stdout.strip() or manifest_error
-                continue
-            if sdk is None:
-                sdk = re.search(r"minSdkVersion[^=]*=\"(\d+)\"", manifest.stdout)
-            if target is None:
-                target = re.search(r"targetSdkVersion[^=]*=\"(\d+)\"", manifest.stdout)
-            if sdk is not None and target is not None:
-                break
+        manifest_sdk, manifest_target = read_manifest_sdk(path)
+        if sdk is None and manifest_sdk is not None:
+            sdk = re.search(r"(\d+)", str(manifest_sdk))
+        if target is None and manifest_target is not None:
+            target = re.search(r"(\d+)", str(manifest_target))
     if sdk is None or target is None:
-        detail = f": {manifest_error[:500]}" if manifest_error else ""
-        return None, f"aapt2 did not report minSdkVersion/targetSdkVersion{detail}"
+        return None, "aapt2 did not report minSdkVersion/targetSdkVersion and the APK manifest could not be parsed"
     native = re.search(r"native-code: (.+)$", text, re.MULTILINE)
     abis = set(re.findall(r"'([^']+)'", native.group(1))) if native else set()
     return {
