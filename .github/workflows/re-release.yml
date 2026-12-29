@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   re-release:
+    env:
+      GH_REPO: ${{ github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
