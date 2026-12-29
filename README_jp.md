@@ -124,6 +124,8 @@ LLAM のインストールを進める前に、Minecraft Bedrock Edition の正�
 5. インストール中のプロンプトで、必要な権限を許可します
 6. インストールが完了したら、アプリ一覧から LLAM を開きます
 
+インストール時に「App not installed as package appears to be invalid」と表示される場合は、[32 ビットのインストールトラブルシューティング](docs/installing-32-bit.md)を確認してください。APK のダウンロードが完了しているか、同じパッケージの古い LLAM/LeviLauncher や別の署名のビルドがインストールされていないか（データはバックアップ）を確認し、正確なエラーは `adb install` で取得してください。
+
 > [!IMPORTANT]  
 > LLAM は、アップストリームの LeviLauncher プロジェクトと同様に、正規のライセンス付き Minecraft Bedrock Edition を必要とします。このランチャーを海賊版や無許可のバージョンのゲームと一緒にお使いにならないでください。Minecraft のライセンスが有効で、Microsoft アカウントに正しくリンクされていることを確認してください。
 

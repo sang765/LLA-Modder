@@ -115,6 +115,16 @@ jobs:
       - name: Run backup and updater unit tests
         run: ./gradlew :app:testDebugUnitTest --tests "org.levimc.launcher.core.backup.*" --tests "org.levimc.launcher.util.GithubReleaseUpdaterTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterLlamTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterMigrationTest"
 
+      - name: Validate unsigned release APKs
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          python3 scripts/validate_release_apks.py --unsigned \
+            --aapt2 "$BT/aapt2" \
+            app/build/outputs/apk/release/app-universal-release-unsigned.apk \
+            app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk \
+            app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:

@@ -124,6 +124,8 @@ LLAM 让你能够导入官方 Minecraft APK 并直接运行，无需系统安装
 5. 安装过程中按提示授予必要的权限
 6. 安装完成后，从应用抽屉中打开 LLAM
 
+如果安装时出现“App not installed as package appears to be invalid”，请参阅[32 位安装故障排查](docs/installing-32-bit.md)。确认 APK 下载完整，卸载同一包名的旧版 LLAM/LeviLauncher 或签名不同的版本（先备份数据），并用 `adb install` 获取准确错误。
+
 > [!IMPORTANT]
 > LLAM —— 与上游 LeviLauncher 项目一样 —— 需要一份正版、有授权的 Minecraft Bedrock Edition。请勿将本启动器用于盗版或未授权的游戏版本。请确保你的 Minecraft 授权有效并已正确关联到你的 Microsoft 账号。
 

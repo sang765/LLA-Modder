@@ -182,6 +182,8 @@
     <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
     <string name="update_check_in_progress">An update check is already running</string>
     <string name="update_apk_verification_failed">The downloaded APK is not the expected app or has a different signature.</string>
+    <string name="update_apk_outdated">This version is older than the installed one. Update to a newer version or uninstall and reinstall (back up your data first).</string>
+    <string name="update_apk_signature_mismatch">Another app with the same name is installed and signed with a different key. Uninstall it first (back up your data).</string>
     <string name="settings_import_backup_title">Import backup</string>
     <string name="settings_import_backup_desc">Restore settings and saved Xbox accounts from a LeviLauncher Modder backup.</string>
     <string name="import_backup_password_title">Enter backup password</string>
