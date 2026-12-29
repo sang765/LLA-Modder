@@ -126,14 +126,16 @@ jobs:
             app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk
 
       - name: Validate signed release APK checks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEY_STORE }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           BT="$ANDROID_HOME/build-tools/35.0.0"
           KEYSTORE="$RUNNER_TEMP/validation.p12"
-          keytool -genkeypair -keystore "$KEYSTORE" -storetype pkcs12 \
-            -storepass validation -keypass validation -alias validation \
-            -keyalg RSA -keysize 2048 \
-            -dname "CN=Validation, O=Validation" -validity 10000
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
           mkdir -p "$RUNNER_TEMP/signed"
           for ABI in universal arm64-v8a armeabi-v7a; do
             SRC="app/build/outputs/apk/release/app-${ABI}-release-unsigned.apk"
@@ -142,11 +144,12 @@ jobs:
             "$BT/zipalign" -f -p 4 "$DST" "$DST.aligned"
             mv "$DST.aligned" "$DST"
             "$BT/apksigner" sign --ks "$KEYSTORE" --ks-type pkcs12 \
-              --ks-key-alias validation --ks-pass pass:validation \
-              --key-pass pass:validation \
+              --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD \
+              --key-pass env:KEY_PASSWORD \
               --v1-signing-enabled true --v2-signing-enabled true \
               --v3-signing-enabled true "$DST"
           done
+          rm -f "$KEYSTORE"
           python3 scripts/validate_release_apks.py \
             --aapt2 "$BT/aapt2" \
             --apksigner "$BT/apksigner" \
