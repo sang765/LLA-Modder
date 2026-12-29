@@ -133,6 +133,15 @@ def read_badging(path, aapt2):
         return None, "could not parse package/version from aapt2 output"
     sdk = re.search(r"sdkVersion:'([^']+)'", text)
     target = re.search(r"targetSdkVersion:'([^']+)'", text)
+    if sdk is None or target is None:
+        manifest = run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", path])
+        if manifest.returncode == 0:
+            if sdk is None:
+                sdk = re.search(r"minSdkVersion[^=]*=\"(\d+)\"", manifest.stdout)
+            if target is None:
+                target = re.search(r"targetSdkVersion[^=]*=\"(\d+)\"", manifest.stdout)
+    if sdk is None or target is None:
+        return None, "aapt2 did not report minSdkVersion/targetSdkVersion"
     native = re.search(r"native-code: (.+)$", text, re.MULTILINE)
     abis = set(re.findall(r"'([^']+)'", native.group(1))) if native else set()
     return {
