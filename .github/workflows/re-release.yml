@@ -66,6 +66,12 @@ jobs:
           done
           echo "Found the three APK assets in ${TAG}"
 
+      - name: Checkout workflow ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: "recursive"
+
       - name: Preserve validator from workflow ref
         run: cp scripts/validate_release_apks.py "$RUNNER_TEMP/validate_release_apks.py"
 
