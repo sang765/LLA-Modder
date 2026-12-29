@@ -132,6 +132,7 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/validation.p12"
           keytool -genkeypair -keystore "$KEYSTORE" -storetype pkcs12 \
             -storepass validation -keypass validation -alias validation \
+            -keyalg RSA -keysize 2048 \
             -dname "CN=Validation, O=Validation" -validity 10000
           mkdir -p "$RUNNER_TEMP/signed"
           for ABI in universal arm64-v8a armeabi-v7a; do
