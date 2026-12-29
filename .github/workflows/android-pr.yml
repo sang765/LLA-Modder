@@ -115,6 +115,45 @@ jobs:
       - name: Run backup and updater unit tests
         run: ./gradlew :app:testDebugUnitTest --tests "org.levimc.launcher.core.backup.*" --tests "org.levimc.launcher.util.GithubReleaseUpdaterTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterLlamTest" --tests "org.levimc.launcher.util.GithubReleaseUpdaterMigrationTest"
 
+      - name: Validate unsigned release APKs
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          python3 scripts/validate_release_apks.py --unsigned \
+            --aapt2 "$BT/aapt2" \
+            app/build/outputs/apk/release/app-universal-release-unsigned.apk \
+            app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk \
+            app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk
+
+      - name: Validate signed release APK checks
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          KEYSTORE="$RUNNER_TEMP/validation.p12"
+          keytool -genkeypair -keystore "$KEYSTORE" -storetype pkcs12 \
+            -storepass validation -keypass validation -alias validation \
+            -dname "CN=Validation, O=Validation" -validity 10000
+          mkdir -p "$RUNNER_TEMP/signed"
+          for ABI in universal arm64-v8a armeabi-v7a; do
+            SRC="app/build/outputs/apk/release/app-${ABI}-release-unsigned.apk"
+            DST="$RUNNER_TEMP/signed/LLAM-test-${ABI}-release.apk"
+            cp "$SRC" "$DST"
+            "$BT/zipalign" -f -p 4 "$DST" "$DST.aligned"
+            mv "$DST.aligned" "$DST"
+            "$BT/apksigner" sign --ks "$KEYSTORE" --ks-type pkcs12 \
+              --ks-key-alias validation --ks-pass pass:validation \
+              --key-pass pass:validation \
+              --v1-signing-enabled true --v2-signing-enabled true \
+              --v3-signing-enabled true "$DST"
+          done
+          python3 scripts/validate_release_apks.py \
+            --aapt2 "$BT/aapt2" \
+            --apksigner "$BT/apksigner" \
+            --zipalign "$BT/zipalign" \
+            "$RUNNER_TEMP/signed/LLAM-test-universal-release.apk" \
+            "$RUNNER_TEMP/signed/LLAM-test-arm64-v8a-release.apk" \
+            "$RUNNER_TEMP/signed/LLAM-test-armeabi-v7a-release.apk"
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v7
         with:
