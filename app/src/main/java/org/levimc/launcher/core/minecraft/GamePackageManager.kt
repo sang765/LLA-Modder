@@ -194,6 +194,10 @@ class GamePackageManager private constructor(
         if (!outputDir.exists()) {
             outputDir.mkdirs()
         }
+        if (!android.os.Process.is64Bit()) {
+            Files.deleteIfExists(File(outputDir, MAE_SDK).toPath())
+            Files.deleteIfExists(File(outputDir, ".$MAE_SDK.${NativeImageGuard.TOKEN}.ok").toPath())
+        }
 
         val apkFiles = collectApkFiles()
         val manifestString = buildExtractionManifest(apkFiles)
@@ -359,6 +363,7 @@ class GamePackageManager private constructor(
             return
         }
         for (lib in supportCacheLibs) {
+            if (lib == MAE_SDK && !android.os.Process.is64Bit()) continue
             val dstFile = File(outputDir, lib)
             if (!overwrite && dstFile.exists() && dstFile.length() > 0) {
                 continue
@@ -420,6 +425,7 @@ class GamePackageManager private constructor(
                     if (!name.startsWith("$abiPath/") || !name.endsWith(".so")) continue
                     val lib = name.substringAfterLast('/')
                     if (lib in extractableLibs) continue
+                    if (lib == MAE_SDK && !android.os.Process.is64Bit()) continue
                     val output = File(outputDir, lib)
                     if (output.exists() && output.length() == entry.size) continue
                     zip.getInputStream(entry).use { input ->
@@ -749,8 +755,7 @@ class GamePackageManager private constructor(
     }
 
     fun hasLoadableMaesdkLibrary(): Boolean {
-        if (android.os.Process.is64Bit()) return hasBundledTelemetryLibrary()
-        return prepareSelfConsistentSdkStack() && File(nativeLibDir, MAE_SDK).isFile
+        return android.os.Process.is64Bit() && hasBundledTelemetryLibrary()
     }
 
     private fun enableSelfConsistentSdkStack(): Boolean {
@@ -759,7 +764,9 @@ class GamePackageManager private constructor(
             !File(nativeLibDir, MAE_SDK).isFile
         ) return false
         if (!File(nativeLibDir, "libc++_shared.so").isFile) return false
-        val renames = selfConsistentSdkRenames.filterKeys { File(nativeLibDir, it).isFile }
+        val renames = selfConsistentSdkRenames
+            .filterKeys { it != MAE_SDK }
+            .filterKeys { File(nativeLibDir, it).isFile }
         if (!renames.containsKey("libc++_shared.so")) return false
         val libs = File(nativeLibDir).listFiles { file -> file.isFile && file.name.endsWith(".so") }?.toList() ?: return false
         val failure = PatchDependencyPatcher.relinkSonames(libs, renames)
@@ -767,10 +774,8 @@ class GamePackageManager private constructor(
             report("Self-consistent SDK relink skipped: $failure")
             return false
         }
-        for (name in listOf("libmaesdk.so", "libPlayFabMultiplayer.so")) {
-            if (!File(nativeLibDir, name).isFile) {
-                bypassUnrunnableSdkDependency(launchTrace, progressListener, name)
-            }
+        if (!File(nativeLibDir, "libPlayFabMultiplayer.so").isFile) {
+            bypassUnrunnableSdkDependency(launchTrace, progressListener, "libPlayFabMultiplayer.so")
         }
         byPathLibraryOverrides.clear()
         for (name in renames.keys) {
