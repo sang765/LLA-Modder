@@ -1113,6 +1113,9 @@ class GamePackageManager private constructor(
             append("mode=").append(if (isolated) "isolated" else "installed").append('\n')
             append("http=").append(requiresHttpClient(versionName)).append('\n')
             append("malloc=").append(MinecraftVersion.isAtLeast(versionName, "1.26.70.00")).append('\n')
+            if (abi == "armeabi-v7a") {
+                append("maesdk_stub=1\n")
+            }
             for (file in apks.sortedBy { it.absolutePath }) {
                 append("apk=").append(file.absolutePath).append('|').append(file.length())
                     .append('|').append(file.lastModified()).append('\n')
